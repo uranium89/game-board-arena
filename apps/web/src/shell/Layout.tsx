@@ -7,52 +7,55 @@ export function Layout() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="flex min-h-screen flex-col bg-[var(--color-paper)] text-[var(--color-ink)]">
       <a href="#main-content" className="skip-link">
         {t('skipToContent')}
       </a>
 
-      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div className="flex flex-col">
+      <header className="crt-band border-b-[var(--rule-bar)] border-[var(--color-rule)] bg-[var(--color-paper-2)]">
+        <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+          <div className="flex min-w-0 flex-col">
             <Link
               to="/"
-              className="text-lg font-bold tracking-tight text-[var(--text-primary)] no-underline hover:text-[var(--accent)]"
+              className="font-display rgb-split text-xl text-[var(--color-ink)] no-underline hover:text-[var(--color-accent-2)] sm:text-2xl"
             >
               {t('header.brand')}
             </Link>
-            <span className="text-xs text-[var(--text-muted)]">{t('header.tagline')}</span>
+            <span className="meta-label">{t('header.tagline')}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
             <nav aria-label={t('nav.ariaLabel')} className="flex items-center gap-4 text-sm">
-              <Link
-                to="/"
-                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-              >
+              <Link to="/" className="nav-link">
                 {t('nav.home')}
               </Link>
-              <Link
-                to="/games/tic-tac-toe/local"
-                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
-              >
+              <Link to="/games/tic-tac-toe/local" className="nav-link">
                 {t('nav.sampleGame')}
               </Link>
             </nav>
 
-            <LanguageSwitcher className="flex items-center gap-2 text-sm text-[var(--text-muted)]" />
+            <LanguageSwitcher className="flex items-center gap-2 text-sm text-[var(--color-muted)]" />
           </div>
         </div>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[var(--text-muted)]">
-          <span>{t('footer.copyright', { year: currentYear })}</span>
-          <span>{t('footer.tagline')}</span>
+      <footer className="border-t-[var(--rule-bar)] border-[var(--color-rule)] bg-[var(--color-paper-2)]">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <p className="font-display text-2xl text-[var(--color-ink)]">{t('header.brand')}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--color-ink-2)]">
+            <span>{t('footer.copyright', { year: currentYear })}</span>
+            <span>{t('footer.tagline')}</span>
+            <Link to="/" className="nav-link text-sm">
+              {t('nav.home')}
+            </Link>
+            <Link to="/games/tic-tac-toe/local" className="nav-link text-sm">
+              {t('nav.sampleGame')}
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

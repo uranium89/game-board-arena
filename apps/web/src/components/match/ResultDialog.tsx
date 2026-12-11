@@ -24,33 +24,22 @@ export function ResultDialog({
   const { t } = useTranslation('games');
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div className="dialog-backdrop">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="match-result-title"
-        className="w-full max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl"
+        className="dialog-panel"
       >
-        <h2
-          id="match-result-title"
-          className="text-xl font-bold tracking-tight text-[var(--text-primary)]"
-        >
+        <h2 id="match-result-title" className="font-display text-xl text-[var(--color-ink)]">
           {t('resultTitle')}
         </h2>
-        <p className="mt-2 text-base text-[var(--text-muted)]">{resultText}</p>
+        <p className="mt-2 text-base text-[var(--color-ink-2)]">{resultText}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            ref={rematchRef}
-            type="button"
-            onClick={onRematch}
-            className="inline-flex items-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)]"
-          >
+          <button ref={rematchRef} type="button" onClick={onRematch} className="btn btn-primary">
             {rematchLabel ?? t('rematch')}
           </button>
-          <Link
-            to="/"
-            className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] no-underline hover:border-[var(--accent)]"
-          >
+          <Link to="/" className="btn btn-secondary">
             {t('backToArena')}
           </Link>
         </div>

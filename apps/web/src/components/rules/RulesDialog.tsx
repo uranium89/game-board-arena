@@ -64,29 +64,23 @@ export function RulesDialog({ gameName, rules, onClose }: RulesDialogProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onKeyDown={handleKeyDown}
-    >
+    <div className="dialog-backdrop z-50" onKeyDown={handleKeyDown}>
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="rules-dialog-title"
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl"
+        className="dialog-panel dialog-panel--wide max-h-[85vh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2
-            id="rules-dialog-title"
-            className="text-xl font-bold tracking-tight text-[var(--text-primary)]"
-          >
+          <h2 id="rules-dialog-title" className="font-display text-xl text-[var(--color-ink)]">
             {t('rules.title', { game: gameName })}
           </h2>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="inline-flex shrink-0 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+            className="btn btn-secondary shrink-0"
           >
             {t('rules.close')}
           </button>
