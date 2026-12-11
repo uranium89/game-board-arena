@@ -304,6 +304,63 @@ describe('WebSocket gateway and guest sessions', () => {
     }
   });
 
+  it('pairs two quick-match players into a private started room', async () => {
+    const { app, url } = await startServer();
+    const host = createClient(url);
+    const guest = createClient(url);
+
+    try {
+      await host.open();
+      await host.next();
+      await guest.open();
+      await guest.next();
+
+      host.socket.send(JSON.stringify({ v: 1, type: 'joinQueue', gameId: 'tic-tac-toe' }));
+      const queued = await nextOfType(host, 'queueJoined');
+      expect(queued.position).toBe(1);
+
+      guest.socket.send(JSON.stringify({ v: 1, type: 'joinQueue', gameId: 'tic-tac-toe' }));
+      const hostMatched = await nextOfType(host, 'queueMatched');
+      const guestMatched = await nextOfType(guest, 'queueMatched');
+      expect(hostMatched.code).toBe(guestMatched.code);
+      expect(hostMatched.gameId).toBe('tic-tac-toe');
+
+      const start = await nextOfType(host, 'matchStart');
+      expect(start.match.code).toBe(hostMatched.code);
+      expect(start.match.seats).toHaveLength(2);
+    } finally {
+      await host.close();
+      await guest.close();
+      await app.close();
+    }
+  });
+
+  it('does not match a player who cancels the queue', async () => {
+    const { app, url } = await startServer();
+    const host = createClient(url);
+    const guest = createClient(url);
+
+    try {
+      await host.open();
+      await host.next();
+      await guest.open();
+      await guest.next();
+
+      host.socket.send(JSON.stringify({ v: 1, type: 'joinQueue', gameId: 'tic-tac-toe' }));
+      await nextOfType(host, 'queueJoined');
+      host.socket.send(JSON.stringify({ v: 1, type: 'cancelQueue' }));
+      await nextOfType(host, 'queueLeft');
+
+      guest.socket.send(JSON.stringify({ v: 1, type: 'joinQueue', gameId: 'tic-tac-toe' }));
+      const queued = await nextOfType(guest, 'queueJoined');
+      expect(queued.position).toBe(1);
+    } finally {
+      await host.close();
+      await guest.close();
+      await app.close();
+    }
+  });
+
   it('answers ping with pong and exposes an HTTP guest-session endpoint', async () => {
     const { app, url } = await startServer();
     const client = createClient(url);

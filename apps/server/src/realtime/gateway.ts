@@ -13,6 +13,7 @@ import type { ServerConfig } from '../config.js';
 import { createGuestSessionService, type GuestSessionService } from './guest.js';
 import { ConnectionRegistry, type ClientConnection } from './registry.js';
 import { MatchCreationError, MatchRunner, type OnlineMatch } from './match.js';
+import { QuickMatchQueue, QueueError, type QueueEntry } from './queue.js';
 import {
   InMemoryRoomManager,
   RoomError,
@@ -34,6 +35,7 @@ export interface RealtimeOptions {
   readonly registry?: ConnectionRegistry;
   readonly rooms?: RoomStore;
   readonly matchRunner?: MatchRunner;
+  readonly queue?: QuickMatchQueue;
   readonly now?: () => number;
   /**
    * Optional room/match message handler. Returning `true` means the message was
@@ -81,10 +83,12 @@ export class RealtimeGateway {
   readonly sessions: GuestSessionService;
   readonly rooms: RoomStore;
   readonly matchRunner: MatchRunner;
+  readonly queue: QuickMatchQueue;
   readonly #matches = new Map<string, OnlineMatch>();
   readonly #now: () => number;
   readonly #options: RealtimeOptions;
   readonly #heartbeat: NodeJS.Timeout | null = null;
+  readonly #queueTimer: NodeJS.Timeout | null = null;
   #closed = false;
 
   constructor(config: ServerConfig, options: RealtimeOptions = {}) {
@@ -102,6 +106,7 @@ export class RealtimeGateway {
       new MatchRunner({
         now: this.#now,
       });
+    this.queue = options.queue ?? new QuickMatchQueue({ now: this.#now });
     this.sessions =
       options.sessionService ??
       createGuestSessionService({
@@ -114,6 +119,11 @@ export class RealtimeGateway {
       this.heartbeat();
     }, config.WS_HEARTBEAT_MS);
     this.#heartbeat.unref?.();
+
+    this.#queueTimer = setInterval(() => {
+      this.expireQueue();
+    }, 1_000);
+    this.#queueTimer.unref?.();
   }
 
   register(app: FastifyInstance): void {
@@ -190,6 +200,10 @@ export class RealtimeGateway {
     if (this.#heartbeat) {
       clearInterval(this.#heartbeat);
     }
+    if (this.#queueTimer) {
+      clearInterval(this.#queueTimer);
+    }
+    this.queue.clear();
     this.#matches.clear();
     this.registry.clear();
   }
@@ -217,6 +231,7 @@ export class RealtimeGateway {
     socket.on('close', () => {
       const removed = this.registry.unregister(connection.playerId, connection.socket);
       if (removed) {
+        this.queue.cancel(removed.playerId);
         for (const room of this.rooms.setConnected(removed.playerId, false)) {
           this.broadcastRoom(room);
         }
@@ -296,6 +311,12 @@ export class RealtimeGateway {
       case 'move':
         this.handleMove(connection, message);
         return true;
+      case 'joinQueue':
+        this.handleJoinQueue(connection, message);
+        return true;
+      case 'cancelQueue':
+        this.handleCancelQueue(connection, message);
+        return true;
       case 'listRooms':
         this.sendRoomList(connection, message.gameId);
         return true;
@@ -320,6 +341,7 @@ export class RealtimeGateway {
       );
       return;
     }
+    this.queue.cancel(connection.playerId);
     try {
       const room = this.rooms.createRoom({
         host: {
@@ -342,6 +364,7 @@ export class RealtimeGateway {
     connection: ClientConnection,
     message: Extract<ClientMessage, { type: 'joinRoom' }>,
   ): void {
+    this.queue.cancel(connection.playerId);
     try {
       const room = this.rooms.joinRoom(message.code, {
         playerId: connection.playerId,
@@ -401,16 +424,136 @@ export class RealtimeGateway {
   ): void {
     try {
       const result = this.rooms.startMatch(message.code, connection.playerId);
-      let match = this.#matches.get(result.room.code);
-      if (!match || match.id !== result.matchId) {
-        match = this.createMatch(result.room, result.matchId);
-        this.#matches.set(result.room.code, match);
-      }
-      this.broadcastRoom(result.room);
-      this.broadcastToRoom(result.room, this.matchRunner.matchStart(match));
-      this.broadcastPublicRooms(result.room.gameId);
+      this.startRoomMatch(result.room);
     } catch (error) {
       this.handleRoomError(connection, error, message.reqId);
+    }
+  }
+
+  private startRoomMatch(room: Room): void {
+    const matchId = room.matchId;
+    if (!matchId) {
+      throw new RoomError('MATCH_NOT_FOUND', 'The room has no active match');
+    }
+    let match = this.#matches.get(room.code);
+    if (!match || match.id !== matchId) {
+      match = this.createMatch(room, matchId);
+      this.#matches.set(room.code, match);
+    }
+    this.broadcastRoom(room);
+    this.broadcastToRoom(room, this.matchRunner.matchStart(match));
+    this.broadcastPublicRooms(room.gameId);
+  }
+
+  private handleJoinQueue(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'joinQueue' }>,
+  ): void {
+    if (!hasGame(message.gameId)) {
+      this.sendError(connection, 'INVALID_MESSAGE', `Unknown game ${message.gameId}`);
+      return;
+    }
+    if (this.rooms.findRoomForPlayer(connection.playerId)) {
+      this.sendError(connection, 'ALREADY_IN_ROOM', 'Leave your room before matchmaking');
+      return;
+    }
+
+    try {
+      const result = this.queue.join({
+        playerId: connection.playerId,
+        displayName: connection.displayName,
+        gameId: message.gameId,
+        now: this.#now(),
+      });
+      if (result.type === 'queued') {
+        this.sendTo(connection, {
+          v: PROTOCOL_VERSION,
+          type: 'queueJoined',
+          gameId: result.entry.gameId,
+          position: result.position,
+          fallbackAt: result.entry.fallbackAt,
+          ...(message.reqId ? { reqId: message.reqId } : {}),
+        });
+        return;
+      }
+      this.pairQueuedPlayers(result.gameId, result.players);
+    } catch (error) {
+      if (error instanceof QueueError) {
+        this.sendError(connection, error.code, error.message, message.reqId);
+        return;
+      }
+      this.sendError(connection, 'INTERNAL_ERROR', 'Matchmaking failed', message.reqId);
+    }
+  }
+
+  private handleCancelQueue(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'cancelQueue' }>,
+  ): void {
+    const entry = this.queue.cancel(connection.playerId);
+    if (!entry) {
+      this.sendError(connection, 'QUEUE_NOT_JOINED', 'You are not in a matchmaking queue');
+      return;
+    }
+    this.sendTo(connection, {
+      v: PROTOCOL_VERSION,
+      type: 'queueLeft',
+      gameId: entry.gameId,
+      ...(message.reqId ? { reqId: message.reqId } : {}),
+    });
+  }
+
+  private pairQueuedPlayers(gameId: string, players: readonly [QueueEntry, QueueEntry]): void {
+    const [first, second] = players;
+    try {
+      const room = this.rooms.createRoom({
+        host: { playerId: first.playerId, displayName: first.displayName },
+        gameId,
+        visibility: 'private',
+      });
+      this.rooms.joinRoom(room.code, {
+        playerId: second.playerId,
+        displayName: second.displayName,
+      });
+      this.rooms.setReady(room.code, first.playerId, true);
+      this.rooms.setReady(room.code, second.playerId, true);
+      const started = this.rooms.startMatch(room.code, first.playerId);
+
+      for (const entry of players) {
+        const connection = this.registry.get(entry.playerId);
+        if (!connection) {
+          continue;
+        }
+        connection.rooms.add(room.code);
+        this.sendTo(connection, {
+          v: PROTOCOL_VERSION,
+          type: 'queueMatched',
+          code: room.code,
+          gameId,
+        });
+        this.sendRoomSnapshot(connection, started.room);
+      }
+      this.startRoomMatch(started.room);
+    } catch (error) {
+      for (const entry of players) {
+        const connection = this.registry.get(entry.playerId);
+        if (connection) {
+          this.handleRoomError(connection, error);
+        }
+      }
+    }
+  }
+
+  private expireQueue(): void {
+    for (const entry of this.queue.checkFallback(this.#now())) {
+      const connection = this.registry.get(entry.playerId);
+      if (connection) {
+        this.sendTo(connection, {
+          v: PROTOCOL_VERSION,
+          type: 'queueFallback',
+          gameId: entry.gameId,
+        });
+      }
     }
   }
 

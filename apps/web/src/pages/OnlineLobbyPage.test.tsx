@@ -187,6 +187,34 @@ describe('OnlineLobbyView', () => {
     expect(session.startMatch).toHaveBeenCalled();
   });
 
+  it('shows quick-match queue, cancel, and AI fallback states', () => {
+    const queued = createSession({
+      queue: { gameId: 'tic-tac-toe', position: 2, fallbackAt: 2_000 },
+    });
+    const { unmount } = renderLobby(queued);
+    expect(screen.getByText('In queue · position 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(queued.cancelQueue).toHaveBeenCalled();
+    unmount();
+
+    const fallback = createSession({ queueFallback: true });
+    renderLobby(fallback);
+    expect(screen.getByText(/No opponent found yet/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Play vs AI' })).toHaveAttribute(
+      'href',
+      '/games/tic-tac-toe/ai',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Quick match' }));
+    expect(fallback.quickMatch).toHaveBeenCalled();
+  });
+
+  it('starts quick match from the idle panel', () => {
+    const session = createSession();
+    renderLobby(session);
+    fireEvent.click(screen.getByRole('button', { name: 'Quick match' }));
+    expect(session.quickMatch).toHaveBeenCalled();
+  });
+
   it('shows the open-match link and leave control while playing', () => {
     const session = createSession({
       room: roomSummary({
