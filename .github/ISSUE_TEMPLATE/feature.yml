@@ -1,7 +1,7 @@
 name: Feature Request
 description: Propose a new feature or enhancement
-title: "[Feat]: "
-labels: ["type:feature"]
+title: '[Feat]: '
+labels: ['type:feature']
 body:
   - type: textarea
     id: context
@@ -42,6 +42,6 @@ body:
     attributes:
       label: Dependencies
       description: Blocking issues (e.g., Depends on #1, #2) or "none".
-      placeholder: "Depends on: none"
+      placeholder: 'Depends on: none'
     validations:
       required: true

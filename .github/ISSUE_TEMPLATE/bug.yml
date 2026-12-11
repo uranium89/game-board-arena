@@ -1,7 +1,7 @@
 name: Bug Report
 description: Report a defect or regression
-title: "[Bug]: "
-labels: ["type:bug"]
+title: '[Bug]: '
+labels: ['type:bug']
 body:
   - type: textarea
     id: context
@@ -39,6 +39,6 @@ body:
     attributes:
       label: Dependencies
       description: Related or blocking issues, or "none".
-      placeholder: "Depends on: none"
+      placeholder: 'Depends on: none'
     validations:
       required: false
