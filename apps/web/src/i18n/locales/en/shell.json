@@ -16,13 +16,14 @@
   },
   "catalog": {
     "title": "Arena",
-    "subtitle": "Choose a classic strategy game to play locally today. AI and online play are on the way.",
+    "subtitle": "Choose a classic strategy game to play locally or against the AI.",
     "players_one": "{{count}} player",
     "players_other": "{{count}} players",
     "playerRange": "{{min}}–{{max}} players",
     "playLocal": "Play locally",
     "playAiComingSoon": "Play vs AI (coming soon)",
-    "playOnlineComingSoon": "Play online (coming soon)"
+    "playOnlineComingSoon": "Play online (coming soon)",
+    "playAi": "Play vs AI"
   },
   "game": {
     "title": "Game: {{gameId}}",

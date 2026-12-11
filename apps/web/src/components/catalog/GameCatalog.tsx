@@ -64,13 +64,12 @@ function GameCard({ game }: GameCardProps) {
         >
           {t('catalog.playLocal')}
         </Link>
-        <button
-          type="button"
-          disabled
-          className="inline-flex cursor-not-allowed items-center rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm font-semibold text-[var(--text-muted)] opacity-70"
+        <Link
+          to={`/games/${game.id}/ai`}
+          className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] no-underline hover:border-[var(--accent)]"
         >
-          {t('catalog.playAiComingSoon')}
-        </button>
+          {t('catalog.playAi')}
+        </Link>
         <button
           type="button"
           disabled

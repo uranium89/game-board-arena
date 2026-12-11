@@ -32,5 +32,39 @@
     "empty": "empty",
     "discOne": "Player one disc",
     "discTwo": "Player two disc"
+  },
+  "ai": {
+    "setupLabel": "Play vs AI",
+    "title": "{{game}} vs AI",
+    "subtitle": "Choose your side and difficulty, then make the first move.",
+    "side": "Your side",
+    "sideOne": "Player one",
+    "sideOneHint": "You move first.",
+    "sideTwo": "Player two",
+    "sideTwoHint": "The bot moves first.",
+    "difficulty": "Difficulty",
+    "difficultyNames": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "profileDescriptions": {
+      "easy": "Random play that still takes an immediate win or block.",
+      "medium": "Depth-limited search with the occasional loose move.",
+      "hard": "Full time-budget search with strong tactical play."
+    },
+    "start": "Start match",
+    "matchLabel": "Play vs AI",
+    "youAre": "You are {{player}}",
+    "difficultyValue": "{{name}} difficulty",
+    "yourTurn": "Your turn",
+    "botTurn": "Bot's turn",
+    "botThinking": "Bot is thinking…",
+    "youMoved": "You moved. Bot's turn.",
+    "botMoved": "Bot moved. Your turn.",
+    "youWin": "You win!",
+    "botWins": "Bot wins.",
+    "rematchSwap": "Rematch (swap sides)",
+    "botError": "The bot could not move. Please try again."
   }
 }
