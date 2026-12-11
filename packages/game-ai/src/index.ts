@@ -13,6 +13,7 @@ export {
 } from './bot.js';
 export { createSeededRandom, pickRandom, randomInteger, type RandomSource } from './rng.js';
 export { createRandomBot, type RandomBotOptions } from './random.js';
+export { createMinimaxBot, type MinimaxOptions } from './minimax.js';
 
 /** Returns the engine protocol version this AI package was built against. */
 export function getAiInfo(): { engineProtocolVersion: number } {
