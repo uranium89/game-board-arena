@@ -62,3 +62,18 @@ jobs:
         run: |
           pnpm --filter web build
           pnpm --filter server build
+
+      - name: Hallmark visual lint (baseline, non-blocking)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pnpm design:lint --json > hallmark-sloplint.json
+
+      - name: Upload Hallmark visual lint report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hallmark-sloplint
+          path: hallmark-sloplint.json
+          if-no-files-found: warn
+          retention-days: 14

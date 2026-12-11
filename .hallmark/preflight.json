@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-11",
+  "signals": [
+    {
+      "signal": "design.md",
+      "status": "project root",
+      "note": "Locked Arcade system for the app screens."
+    },
+    {
+      "signal": "project tokens",
+      "file": "apps/web/src/styles/index.css",
+      "lines": "3-31",
+      "note": "Tailwind v4 with CSS custom properties; slate/blue light and dark palette replaced by the Arcade contract."
+    },
+    {
+      "signal": "framework",
+      "file": "apps/web/package.json",
+      "lines": "1-35",
+      "note": "Vite 8, React 19, React Router 7, Tailwind CSS 4, Vitest and Testing Library."
+    },
+    {
+      "signal": "routes",
+      "file": "apps/web/src/App.tsx",
+      "lines": "15-30",
+      "note": "Arena catalog, game detail, local hot-seat match, play-vs-AI setup/match, 404."
+    },
+    {
+      "signal": "product",
+      "file": "apps/web/src/games/catalog.ts",
+      "lines": "20-60",
+      "note": "Real registered-game metadata only: Tic-Tac-Toe and Connect Four names, descriptions, player counts."
+    },
+    {
+      "signal": "accessibility",
+      "file": "apps/web/src/components/board/GridBoard.tsx",
+      "lines": "1-260",
+      "note": "WAI-ARIA grid with roving tabindex, live regions, and non-colour state."
+    }
+  ],
+  "preserved": [
+    "Routes /, /games/:gameId, /games/:gameId/local, /games/:gameId/ai, and 404",
+    "Registered game names, descriptions, player counts, and rules",
+    "Board keyboard model, live regions, dialog focus management, and result flow",
+    "Local and AI match behavior, including worker-backed bot turns"
+  ],
+  "introduced": [
+    "Arcade theme tokens and Bungee/Chivo/Silkscreen type",
+    "Ember and acid as player-one/player-two inks",
+    "Hard offset press physics, CRT texture, and square controls",
+    "Hallmark sloplint guardrails and visual QA workflow"
+  ]
+}
