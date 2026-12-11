@@ -1,0 +1,17 @@
+{
+  "appName": "Game Board Arena",
+  "language": {
+    "label": "Language",
+    "selectAriaLabel": "Select display language",
+    "names": {
+      "en": "English"
+    }
+  },
+  "actions": {
+    "backHome": "Back to Arena",
+    "retry": "Try again"
+  },
+  "status": {
+    "loading": "Loading..."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "skipToContent": "Skip to main content",
+  "header": {
+    "brand": "Game Board Arena",
+    "tagline": "Strategy Board Games"
+  },
+  "nav": {
+    "ariaLabel": "Primary navigation",
+    "home": "Arena",
+    "sampleGame": "Tic-Tac-Toe"
+  },
+  "home": {
+    "title": "Game Board Arena",
+    "subtitle": "Choose a classic strategy game to play locally, against AI, or online.",
+    "launchGame": "Open {{gameId}}"
+  },
+  "game": {
+    "title": "Game: {{gameId}}",
+    "description": "Match workspace for {{gameId}} will be available in M1.",
+    "backToArena": "Return to Arena"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "description": "The page you requested does not exist.",
+    "backToArena": "Return to Arena"
+  },
+  "footer": {
+    "copyright": "© {{year}} Game Board Arena",
+    "tagline": "Play locally, vs AI, or online."
+  }
+}
