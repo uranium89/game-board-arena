@@ -40,6 +40,7 @@ at the repository root; Hallmark reads it before any build or redesign.
 ```bash
 pnpm design:lint          # static Hallmark gates over the web source
 pnpm design:render        # render tier against the running routes
+pnpm serve:web            # serve apps/web/dist on localhost:5173
 pnpm visual:qa            # Playwright screenshots, overflow, reduced motion
 pnpm design:lint --json   # machine-readable report for CI
 ```

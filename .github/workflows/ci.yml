@@ -70,7 +70,7 @@ jobs:
 
       - name: Visual QA (Hallmark render + Playwright)
         run: |
-          pnpm --filter web preview -- --host 127.0.0.1 --port 5173 > /tmp/web-preview.log 2>&1 &
+          node scripts/serve-web.mjs --host 127.0.0.1 --port 5173 > /tmp/web-preview.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fsS http://localhost:5173/ > /dev/null; then break; fi
             sleep 1

@@ -31,6 +31,7 @@ export default tseslint.config(
         window: 'readonly',
         getComputedStyle: 'readonly',
         setTimeout: 'readonly',
+        URL: 'readonly',
       },
     },
   },
