@@ -39,6 +39,14 @@ export {
   type RegisterConnectionOptions,
 } from './realtime/registry.js';
 export {
+  QuickMatchQueue,
+  QueueError,
+  type QueueEntry,
+  type QueueJoinInput,
+  type QueueJoinResult,
+  type QuickMatchQueueOptions,
+} from './realtime/queue.js';
+export {
   MatchCreationError,
   MatchRunner,
   type CreateMatchInput,

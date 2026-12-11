@@ -1,7 +1,7 @@
 import type { RoomVisibility } from '@game-board-arena/protocol';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getCatalogGameModule, toCatalogGame, type CatalogGame } from '../games/catalog.js';
 import { useOnlineSession, type OnlineSession } from '../games/online/useOnlineSession.js';
 import { NotFoundPage } from './NotFoundPage.js';
@@ -163,6 +163,74 @@ function JoinRoomForm({ session }: JoinRoomFormProps) {
         {t('online.join')}
       </button>
     </form>
+  );
+}
+
+interface QuickMatchPanelProps {
+  readonly game: CatalogGame;
+  readonly session: OnlineSession;
+}
+
+function QuickMatchPanel({ game, session }: QuickMatchPanelProps) {
+  const { t } = useTranslation('games');
+
+  if (session.queue) {
+    return (
+      <section aria-labelledby="quick-match-title" className="card space-y-3 p-5">
+        <h2 id="quick-match-title" className="font-display text-xl text-[var(--color-ink)]">
+          {t('online.quickMatch')}
+        </h2>
+        <p role="status" className="text-sm font-bold text-[var(--color-ink-2)]">
+          {t('online.queuePosition', { position: session.queue.position })}
+        </p>
+        <button type="button" className="btn btn-secondary" onClick={session.cancelQueue}>
+          {t('online.cancelQueue')}
+        </button>
+      </section>
+    );
+  }
+
+  if (session.queueFallback) {
+    return (
+      <section aria-labelledby="quick-match-title" className="card space-y-3 p-5">
+        <h2 id="quick-match-title" className="font-display text-xl text-[var(--color-ink)]">
+          {t('online.quickMatch')}
+        </h2>
+        <p role="status" className="text-sm text-[var(--color-ink-2)]">
+          {t('online.queueFallback')}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link to={`/games/${game.id}/ai`} className="btn btn-primary">
+            {t('online.playAi')}
+          </Link>
+          <button type="button" className="btn btn-secondary" onClick={session.quickMatch}>
+            {t('online.quickMatch')}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="quick-match-title"
+      className="card flex flex-wrap items-center justify-between gap-3 p-5"
+    >
+      <div>
+        <h2 id="quick-match-title" className="font-display text-xl text-[var(--color-ink)]">
+          {t('online.quickMatch')}
+        </h2>
+        <p className="text-sm text-[var(--color-ink-2)]">{t('online.queueHint')}</p>
+      </div>
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={session.status !== 'open'}
+        onClick={session.quickMatch}
+      >
+        {t('online.quickMatch')}
+      </button>
+    </section>
   );
 }
 
@@ -349,6 +417,13 @@ export interface OnlineLobbyViewProps {
 /** Presentational lobby, exported for focused state and interaction tests. */
 export function OnlineLobbyView({ game, session }: OnlineLobbyViewProps) {
   const { t } = useTranslation('games');
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (session.matchedCode) {
+      navigate(`/games/${game.id}/online/${session.matchedCode}`);
+    }
+  }, [game.id, navigate, session.matchedCode]);
 
   return (
     <section aria-labelledby="online-lobby-title" className="space-y-6">
@@ -371,6 +446,7 @@ export function OnlineLobbyView({ game, session }: OnlineLobbyViewProps) {
             <CreateRoomForm session={session} />
             <JoinRoomForm session={session} />
           </div>
+          <QuickMatchPanel game={game} session={session} />
           <PublicRooms session={session} />
         </>
       )}

@@ -114,6 +114,7 @@
     "openMatch": "Open match",
     "leave": "Leave room",
     "quickMatch": "Quick match",
+    "queueHint": "Get paired with the next available player.",
     "queuePosition": "In queue · position {{position}}",
     "cancelQueue": "Cancel",
     "queueFallback": "No opponent found yet. Try the AI while you wait.",
