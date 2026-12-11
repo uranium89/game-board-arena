@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/protocol/tsconfig.build.json" },
+    { "path": "./packages/game-engine/tsconfig.build.json" },
+    { "path": "./packages/game-ai/tsconfig.build.json" },
+    { "path": "./apps/server/tsconfig.build.json" },
+    { "path": "./apps/web/tsconfig.build.json" }
+  ]
+}

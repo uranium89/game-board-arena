@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/protocol" },
+    { "path": "./packages/game-engine" },
+    { "path": "./packages/game-ai" },
+    { "path": "./apps/server" },
+    { "path": "./apps/web" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "web",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "test": "vitest run src",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@game-board-arena/game-ai": "workspace:*",
+    "@game-board-arena/game-engine": "workspace:*",
+    "@game-board-arena/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
