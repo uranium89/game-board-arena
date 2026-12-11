@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["**/*.test.ts", "**/*.test.tsx"],
+  "references": [
+    { "path": "../../packages/protocol/tsconfig.build.json" },
+    { "path": "../../packages/game-engine/tsconfig.build.json" },
+    { "path": "../../packages/game-ai/tsconfig.build.json" }
+  ]
+}
