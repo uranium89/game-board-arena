@@ -34,7 +34,7 @@ describe('ticTacToeModule metadata', () => {
     registerBuiltInGames(registry);
     registerBuiltInGames(registry);
 
-    expect(registry.list().map((module) => module.id)).toEqual(['tic-tac-toe']);
+    expect(registry.list().map((module) => module.id)).toEqual(['tic-tac-toe', 'connect-four']);
   });
 });
 
