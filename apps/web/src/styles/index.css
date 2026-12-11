@@ -150,9 +150,10 @@ body {
 
 .skip-link {
   position: absolute;
-  left: -9999px;
+  left: var(--space-xs);
   top: var(--space-xs);
   z-index: 50;
+  transform: translateY(-200%);
   border: var(--rule-bar) solid var(--color-ink);
   border-radius: var(--radius-card);
   background-color: var(--color-accent);
@@ -163,7 +164,7 @@ body {
 }
 
 .skip-link:focus {
-  left: var(--space-xs);
+  transform: none;
 }
 
 .catalog-grid {
@@ -283,6 +284,7 @@ body {
 select {
   min-height: 40px;
   border: var(--rule-bar) solid var(--color-rule);
+  border-color: var(--color-muted);
   border-radius: var(--radius-card);
   background-color: var(--color-paper-2);
   color: var(--color-ink);

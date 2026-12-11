@@ -8,3 +8,5 @@ coverage/
 !.env.example
 .vercel
 .DS_Store
+visual-qa/
+.hallmark/shots/

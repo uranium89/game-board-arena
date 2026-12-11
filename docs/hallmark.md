@@ -39,9 +39,16 @@ at the repository root; Hallmark reads it before any build or redesign.
 
 ```bash
 pnpm design:lint          # static Hallmark gates over the web source
-pnpm design:render        # render tier; requires a running web server
+pnpm design:render        # render tier against the running routes
+pnpm visual:qa            # Playwright screenshots, overflow, reduced motion
 pnpm design:lint --json   # machine-readable report for CI
 ```
+
+`design:render` and `visual:qa` expect the web app on `http://localhost:5173`.
+`visual:qa` writes screenshots and `report.json` to `visual-qa/`, and defaults to
+360, 768, and 1440px for the catalog, local match, and AI setup routes. At 360px
+it also enables `prefers-reduced-motion: reduce` and asserts every transition
+duration is `0s`.
 
 The vendored scripts live in `tools/hallmark/`. They are Hallmark v2.0.0,
 zero-dependency Node scripts, and are checked in so local audits and CI run
@@ -49,15 +56,20 @@ without installing the skill or any secret.
 
 ## CI policy
 
-The baseline CI step is **non-blocking** (`continue-on-error: true`) and uploads
-`hallmark-sloplint.json` as an artifact. It never filters or rewrites findings:
+CI runs the static, render, and Playwright checks on every pull request. All
+three are **blocking** now that the static and render tiers are clean:
 
-- The step still turns red when `FAIL` findings exist, so the failure is visible.
-- The JSON artifact keeps every finding, including waived and answered gates.
-- A PR that touches the UI either fixes each `FAIL` or adds a stamped waiver with
-  a reason. Reviewers can diff the artifact.
-- Once the render baselines in M0-13 are stable, the same report becomes the
-  merge gate; until then, blocking on it would block unrelated work.
+- Static `FAIL`, render `FAIL`, horizontal overflow, or a reduced-motion
+  regression blocks the merge.
+- A `REFLEX` or `WARN` must be fixed or waived in the CSS stamp with a real
+  reason; waivers are reviewed in the diff.
+- Floor findings are never waived.
+- The `hallmark-visual-qa` artifact always includes the static JSON, the render
+  screenshots, the Playwright screenshots, and `visual-qa/report.json`, so a
+  failed run is diagnosable without re-running locally.
+- Screenshots are inspectable baselines, not pixel-diff assertions: match pages
+  contain live state and generated labels, which the issue explicitly excludes
+  from pixel-perfect comparison.
 
 ## Baseline findings (M0-11)
 
@@ -81,8 +93,7 @@ The Arcade redesign resolved every baseline finding:
 - Home, local match, and AI setup keep their routes and headings and are
   overflow-free at 360, 768, and 1440 CSS pixels.
 
-The CI step is still non-blocking until the render baselines land in M0-13; the
-report is expected green and remains attached to every run.
+The static, render, and Playwright checks are clean and now block merges.
 
 ## Waivers
 
