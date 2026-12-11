@@ -1,58 +1,14 @@
 import type { AnyGameModule, PlayerIndex } from '@game-board-arena/game-engine';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
+import { ResultDialog } from '../components/match/ResultDialog.js';
 import { RulesDialog } from '../components/rules/RulesDialog.js';
 import { getCatalogGameModule } from '../games/catalog.js';
 import { lastLocalMove } from '../games/localMatch.js';
 import { getGameRenderer, type GameRendererProps } from '../games/renderers/index.js';
 import { useLocalMatch } from '../games/useLocalMatch.js';
 import { NotFoundPage } from './NotFoundPage.js';
-
-interface ResultDialogProps {
-  readonly resultText: string;
-  readonly onRematch: () => void;
-  readonly rematchRef: RefObject<HTMLButtonElement | null>;
-}
-
-function ResultDialog({ resultText, onRematch, rematchRef }: ResultDialogProps) {
-  const { t } = useTranslation('games');
-
-  return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="match-result-title"
-        className="w-full max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl"
-      >
-        <h2
-          id="match-result-title"
-          className="text-xl font-bold tracking-tight text-[var(--text-primary)]"
-        >
-          {t('resultTitle')}
-        </h2>
-        <p className="mt-2 text-base text-[var(--text-muted)]">{resultText}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button
-            ref={rematchRef}
-            type="button"
-            onClick={onRematch}
-            className="inline-flex items-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)]"
-          >
-            {t('rematch')}
-          </button>
-          <Link
-            to="/"
-            className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] no-underline hover:border-[var(--accent)]"
-          >
-            {t('backToArena')}
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 interface LocalMatchProps {
   readonly module: AnyGameModule;

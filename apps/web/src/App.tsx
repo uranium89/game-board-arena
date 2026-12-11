@@ -2,6 +2,7 @@ import type { i18n as I18nInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { Route, Routes } from 'react-router-dom';
 import { getAppI18n } from './i18n/index.js';
+import { AiMatchPage } from './pages/AiMatchPage.js';
 import { GamePage } from './pages/GamePage.js';
 import { HomePage } from './pages/HomePage.js';
 import { LocalMatchPage } from './pages/LocalMatchPage.js';
@@ -21,6 +22,7 @@ export function App({ i18n }: AppProps) {
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/games/:gameId/local" element={<LocalMatchPage />} />
+          <Route path="/games/:gameId/ai" element={<AiMatchPage />} />
           <Route path="/games/:gameId" element={<GamePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

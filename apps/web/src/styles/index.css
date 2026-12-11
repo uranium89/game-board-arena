@@ -14,6 +14,7 @@
   --focus-ring: #2563eb;
   --player-one: #1d4ed8;
   --player-two: #b91c1c;
+  --danger: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,6 +31,7 @@
     --focus-ring: #93c5fd;
     --player-one: #93c5fd;
     --player-two: #fca5a5;
+    --danger: #fca5a5;
   }
 }
 
