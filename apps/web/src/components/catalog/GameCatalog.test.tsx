@@ -72,11 +72,11 @@ describe('GameCatalog', () => {
 
     expect(within(card).getByRole('link', { name: 'Play locally' })).toHaveAttribute(
       'href',
-      '/games/tic-tac-toe',
+      '/games/tic-tac-toe/local',
     );
     expect(within(card).getByRole('link', { name: 'Tic-Tac-Toe' })).toHaveAttribute(
       'href',
-      '/games/tic-tac-toe',
+      '/games/tic-tac-toe/local',
     );
     expect(within(card).getByRole('button', { name: /Play vs AI/ })).toBeDisabled();
     expect(within(card).getByRole('button', { name: /Play online/ })).toBeDisabled();
@@ -96,7 +96,10 @@ describe('GameCatalog', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(3);
     expect(screen.getByRole('article', { name: 'Reversi' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Reversi' })).toHaveAttribute('href', '/games/reversi');
+    expect(screen.getByRole('link', { name: 'Reversi' })).toHaveAttribute(
+      'href',
+      '/games/reversi/local',
+    );
   });
 
   it('formats singular players and player ranges', () => {

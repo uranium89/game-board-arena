@@ -40,3 +40,8 @@ export function toCatalogGame(module: AnyGameModule): CatalogGame {
 export function listCatalogGames(): readonly CatalogGame[] {
   return registry.list().map(toCatalogGame);
 }
+
+/** Returns a registered module by id, or `null` when the id is unknown. */
+export function getCatalogGameModule(id: string): AnyGameModule | null {
+  return registry.has(id) ? registry.get(id) : null;
+}

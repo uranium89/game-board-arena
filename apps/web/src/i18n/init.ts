@@ -1,6 +1,7 @@
 import { createInstance, type i18n as I18nInstance, type Resource } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import commonEn from './locales/en/common.json';
+import gamesEn from './locales/en/games.json';
 import shellEn from './locales/en/shell.json';
 import {
   createBrowserLocalePersistence,
@@ -19,6 +20,7 @@ import {
 export const englishResources = {
   common: commonEn,
   shell: shellEn,
+  games: gamesEn,
 } as const;
 
 export interface InitI18nOptions {

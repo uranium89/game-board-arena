@@ -33,7 +33,7 @@ export function Layout() {
                 {t('nav.home')}
               </Link>
               <Link
-                to="/games/tic-tac-toe"
+                to="/games/tic-tac-toe/local"
                 className="font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
               >
                 {t('nav.sampleGame')}

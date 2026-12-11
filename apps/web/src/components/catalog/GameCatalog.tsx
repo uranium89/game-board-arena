@@ -23,7 +23,7 @@ interface GameCardProps {
 function GameCard({ game }: GameCardProps) {
   const { t } = useTranslation('shell');
   const titleId = `${game.id}-title`;
-  const playHref = `/games/${game.id}`;
+  const playHref = `/games/${game.id}/local`;
   const playerCount =
     game.minPlayers === game.maxPlayers
       ? t('catalog.players', { count: game.maxPlayers })
