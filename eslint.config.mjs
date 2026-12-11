@@ -27,6 +27,11 @@ export default tseslint.config(
       globals: {
         console: 'readonly',
         process: 'readonly',
+        document: 'readonly',
+        window: 'readonly',
+        getComputedStyle: 'readonly',
+        setTimeout: 'readonly',
+        URL: 'readonly',
       },
     },
   },

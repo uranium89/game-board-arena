@@ -21,7 +21,9 @@
     "db:down": "docker compose down",
     "bench:ai": "pnpm --filter @game-board-arena/game-ai... build && node scripts/bench-ai.mjs",
     "design:lint": "node tools/hallmark/sloplint.mjs apps/web/src --genre playful --scope app",
-    "design:render": "node tools/hallmark/sloplint.mjs apps/web/src --genre playful --scope app --render",
+    "design:render": "node tools/hallmark/sloplint.mjs apps/web/src --genre playful --scope app --url http://localhost:5173/ --url http://localhost:5173/games/tic-tac-toe/local --url http://localhost:5173/games/tic-tac-toe/ai",
+    "serve:web": "node scripts/serve-web.mjs",
+    "visual:qa": "node scripts/visual-qa.mjs",
     "db:migrate": "pnpm --filter server db:migrate",
     "db:generate": "pnpm --filter server db:generate",
     "prepare": "husky"
@@ -45,7 +47,9 @@
     "eslint-plugin-i18next": "^6.1.5",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.2",
+    "puppeteer-core": "^26.1.0",
     "typescript": "catalog:",
     "typescript-eslint": "^8.75.0",
     "vitest": "catalog:"

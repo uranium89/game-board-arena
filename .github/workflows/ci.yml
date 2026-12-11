@@ -63,17 +63,29 @@ jobs:
           pnpm --filter web build
           pnpm --filter server build
 
-      - name: Hallmark visual lint (baseline, non-blocking)
-        continue-on-error: true
+      - name: Hallmark visual lint
         run: |
           set -o pipefail
           pnpm design:lint --json > hallmark-sloplint.json
 
-      - name: Upload Hallmark visual lint report
+      - name: Visual QA (Hallmark render + Playwright)
+        run: |
+          node scripts/serve-web.mjs --host 127.0.0.1 --port 5173 > /tmp/web-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:5173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          pnpm design:render
+          pnpm visual:qa
+
+      - name: Upload Hallmark visual QA artifacts
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: hallmark-sloplint
-          path: hallmark-sloplint.json
+          name: hallmark-visual-qa
+          path: |
+            hallmark-sloplint.json
+            visual-qa
+            .hallmark/shots
           if-no-files-found: warn
           retention-days: 14
