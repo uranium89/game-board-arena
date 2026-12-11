@@ -119,16 +119,19 @@ describe('GameCatalog', () => {
     renderCatalog(games);
     const grid = screen.getAllByRole('article')[0]?.parentElement;
 
-    expect(grid).toHaveClass('grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3');
+    expect(grid).toHaveClass('catalog-grid');
 
     const playLink = screen.getAllByRole('link', { name: 'Play locally' })[0];
     playLink?.focus();
     expect(document.activeElement).toBe(playLink);
   });
 
-  it('renders an empty grid when no games are registered', () => {
+  it('renders a designed empty state when no games are registered', () => {
     renderCatalog([]);
 
     expect(screen.queryAllByRole('article')).toHaveLength(0);
+    expect(
+      screen.getByText('No games are registered yet. Add a game module to fill the Arena.'),
+    ).toBeInTheDocument();
   });
 });

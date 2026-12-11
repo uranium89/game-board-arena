@@ -1,0 +1,322 @@
+{
+ "v": 1,
+ "at": "2026-12-11T06:56:07.376Z",
+ "scope": "page",
+ "summary": {
+  "fails": 7,
+  "reflex": 1,
+  "warns": 6
+ },
+ "files": {
+  "apps/web/src/App.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/App.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/main.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/board/GridBoard.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/board/GridBoard.tsx": {
+   "handlers": [
+    "onClick={() => { if (!isDisabled) { onCellActivate?.(index); } }}",
+    "onFocus={() => setFocusedIndex(index)}",
+    "onKeyDown={(event) => handleKeyDown(event, index)}"
+   ],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/catalog/GameCatalog.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/catalog/GameCatalog.tsx": {
+   "handlers": [],
+   "links": [
+    "{`/games/${game.id}/ai`}",
+    "{playHref}"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/match/ResultDialog.tsx": {
+   "handlers": [
+    "onClick={onRematch}"
+   ],
+   "links": [
+    "/"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [
+    "match-result-title"
+   ],
+   "scripts": []
+  },
+  "apps/web/src/components/rules/Markdown.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/rules/Markdown.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/rules/RulesDialog.test.tsx": {
+   "handlers": [
+    "onClick={() => setOpen(true)}",
+    "onClose={() => setOpen(false)}"
+   ],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/components/rules/RulesDialog.tsx": {
+   "handlers": [
+    "onClick={onClose}",
+    "onKeyDown={handleKeyDown}"
+   ],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [
+    "rules-dialog-title"
+   ],
+   "scripts": []
+  },
+  "apps/web/src/games/ai/useBot.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/games/renderers/ConnectFourRenderer.tsx": {
+   "handlers": [
+    "onCellActivate={(index) => onMove({ column: index % CONNECT_FOUR_COLUMNS } satisfies ConnectFourMove) }"
+   ],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/games/renderers/TicTacToeRenderer.tsx": {
+   "handlers": [
+    "onCellActivate={(index) => onMove({ cell: index } satisfies TicTacToeMove)}"
+   ],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/i18n/LanguageSwitcher.tsx": {
+   "handlers": [
+    "onChange={handleChange}"
+   ],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/i18n/i18n.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/pages/AiMatchPage.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/pages/AiMatchPage.tsx": {
+   "handlers": [
+    "onChange={() => setDifficulty(id)}",
+    "onChange={() => setHumanSeat(seat)}",
+    "onClick={() => setRulesOpen(true)}",
+    "onClose={() => setRulesOpen(false)}",
+    "onMove={handleMove}",
+    "onRematch={handleRematch}",
+    "onStart={(seat, selected) => { setHumanSeat(seat); setDifficulty(selected); setPhase('match'); }}",
+    "onSubmit={(event) => { event.preventDefault(); onStart(humanSeat, difficulty); }}"
+   ],
+   "links": [
+    "/"
+   ],
+   "fields": [
+    "difficulty",
+    "side"
+   ],
+   "hooks": [],
+   "ids": [
+    "ai-match-title",
+    "ai-setup-title"
+   ],
+   "scripts": []
+  },
+  "apps/web/src/pages/GamePage.tsx": {
+   "handlers": [],
+   "links": [
+    "/"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/pages/HomePage.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [
+    "arena-title"
+   ],
+   "scripts": []
+  },
+  "apps/web/src/pages/LocalMatchPage.test.tsx": {
+   "handlers": [],
+   "links": [],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/pages/LocalMatchPage.tsx": {
+   "handlers": [
+    "onClick={() => setRulesOpen(true)}",
+    "onClose={() => setRulesOpen(false)}",
+    "onRematch={handleRematch}"
+   ],
+   "links": [
+    "/"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [
+    "match-title"
+   ],
+   "scripts": []
+  },
+  "apps/web/src/pages/NotFoundPage.tsx": {
+   "handlers": [],
+   "links": [
+    "/"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [],
+   "scripts": []
+  },
+  "apps/web/src/shell/Layout.tsx": {
+   "handlers": [],
+   "links": [
+    "#main-content",
+    "/",
+    "/games/tic-tac-toe/local"
+   ],
+   "fields": [],
+   "hooks": [],
+   "ids": [
+    "main-content"
+   ],
+   "scripts": []
+  }
+ },
+ "wiring": {
+  "handlers": [
+   "onCellActivate={(index) => onMove({ cell: index } satisfies TicTacToeMove)}",
+   "onCellActivate={(index) => onMove({ column: index % CONNECT_FOUR_COLUMNS } satisfies ConnectFourMove) }",
+   "onChange={() => setDifficulty(id)}",
+   "onChange={() => setHumanSeat(seat)}",
+   "onChange={handleChange}",
+   "onClick={() => setOpen(true)}",
+   "onClick={() => setRulesOpen(true)}",
+   "onClick={() => { if (!isDisabled) { onCellActivate?.(index); } }}",
+   "onClick={onClose}",
+   "onClick={onRematch}",
+   "onClose={() => setOpen(false)}",
+   "onClose={() => setRulesOpen(false)}",
+   "onFocus={() => setFocusedIndex(index)}",
+   "onKeyDown={(event) => handleKeyDown(event, index)}",
+   "onKeyDown={handleKeyDown}",
+   "onMove={handleMove}",
+   "onRematch={handleRematch}",
+   "onStart={(seat, selected) => { setHumanSeat(seat); setDifficulty(selected); setPhase('match'); }}",
+   "onSubmit={(event) => { event.preventDefault(); onStart(humanSeat, difficulty); }}"
+  ],
+  "links": [
+   "#main-content",
+   "/",
+   "/games/tic-tac-toe/local",
+   "{`/games/${game.id}/ai`}",
+   "{playHref}"
+  ],
+  "fields": [
+   "difficulty",
+   "side"
+  ],
+  "hooks": [],
+  "ids": [
+   "ai-match-title",
+   "ai-setup-title",
+   "arena-title",
+   "main-content",
+   "match-result-title",
+   "match-title",
+   "rules-dialog-title"
+  ]
+ },
+ "scripts": {},
+ "pages": {}
+}

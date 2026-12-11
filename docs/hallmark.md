@@ -71,9 +71,18 @@ redesign (issue #78):
 | 67           | `GameCatalog.tsx:54`, `AiMatchPage.tsx:37`, `AiMatchPage.tsx:273`, `LocalMatchPage.tsx:94` | Tracked uppercase 12px label | Replaced with sentence-case body-face labels |
 | 26b (Reflex) | board surfaces                                                                             | No `:active` styling         | Press state added with the Arcade surface    |
 
-The baseline step is allowed to be red while those fixes are in flight; the
-artifact keeps the list visible. After #78 the step is expected to be green and
-the same report is promoted to a merge gate in #79.
+## Redesign outcome (M0-12)
+
+The Arcade redesign resolved every baseline finding:
+
+- `pnpm design:lint`: 0 FAIL, 0 REFLEX, 0 WARN across 26 files.
+- `--kept`: links 5/5, fields 2/2, handlers 19/19 preserved; before 7 FAIL and
+  1 REFLEX, now 0 and 0.
+- Home, local match, and AI setup keep their routes and headings and are
+  overflow-free at 360, 768, and 1440 CSS pixels.
+
+The CI step is still non-blocking until the render baselines land in M0-13; the
+report is expected green and remains attached to every run.
 
 ## Waivers
 

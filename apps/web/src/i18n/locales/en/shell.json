@@ -23,11 +23,16 @@
     "playLocal": "Play locally",
     "playAiComingSoon": "Play vs AI (coming soon)",
     "playOnlineComingSoon": "Play online (coming soon)",
-    "playAi": "Play vs AI"
+    "playAi": "Play vs AI",
+    "heroPlay": "Play Tic-Tac-Toe",
+    "heroAi": "Play vs AI",
+    "gamesLabel": "Games",
+    "playersLabel": "Players",
+    "empty": "No games are registered yet. Add a game module to fill the Arena."
   },
   "game": {
     "title": "Game: {{gameId}}",
-    "description": "Match workspace for {{gameId}} will be available in M1.",
+    "description": "Choose local play or play against the AI from the Arena.",
     "backToArena": "Return to Arena"
   },
   "notFound": {

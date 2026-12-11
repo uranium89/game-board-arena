@@ -90,16 +90,11 @@ function LocalMatch({ module, renderer }: LocalMatchProps) {
   return (
     <section aria-labelledby="match-title" className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
-            {t('localMatch')}
-          </p>
-          <h1
-            id="match-title"
-            className="text-2xl font-bold tracking-tight text-[var(--text-primary)]"
-          >
+        <div className="min-w-0">
+          <h1 id="match-title" className="font-display text-3xl text-[var(--color-ink)]">
             {module.name}
           </h1>
+          <p className="meta-label mt-1">{t('localMatch')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm font-semibold text-[var(--text-muted)]">
@@ -111,7 +106,7 @@ function LocalMatch({ module, renderer }: LocalMatchProps) {
             type="button"
             aria-haspopup="dialog"
             onClick={() => setRulesOpen(true)}
-            className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+            className="btn btn-secondary"
           >
             {t('rules.button')}
           </button>
@@ -121,10 +116,7 @@ function LocalMatch({ module, renderer }: LocalMatchProps) {
       <Renderer {...rendererProps} />
 
       <div className="flex justify-start">
-        <Link
-          to="/"
-          className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] no-underline hover:border-[var(--accent)]"
-        >
+        <Link to="/" className="btn btn-secondary">
           {t('backToArena')}
         </Link>
       </div>

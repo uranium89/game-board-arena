@@ -185,7 +185,7 @@ describe('GridBoard', () => {
   it('renders 3x3 through 19x19 boards without layout assumptions', () => {
     const { unmount } = renderBoard();
     expect(buttons()).toHaveLength(9);
-    expect((screen.getByRole('grid') as HTMLElement).style.maxWidth).toBe('9rem');
+    expect((screen.getByRole('grid') as HTMLElement).style.maxWidth).toBe('13.5rem');
     unmount();
 
     renderBoard({ rows: 19, columns: 19, cells: makeCells(361) });

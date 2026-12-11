@@ -194,7 +194,7 @@ export function GridBoard({
           className="board-grid mx-auto w-full"
           style={{
             gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-            maxWidth: `${Math.min(columns * 3, 40)}rem`,
+            maxWidth: `${Math.min(columns * 4.5, 40)}rem`,
           }}
         >
           {Array.from({ length: rows }, (_, row) => (
