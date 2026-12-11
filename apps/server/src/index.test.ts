@@ -16,10 +16,20 @@ describe('server config and status', () => {
       HOST: '0.0.0.0',
       LOG_LEVEL: 'info',
       APP_VERSION: '0.0.1',
+      DATABASE_URL: undefined,
     });
   });
 
-  it('fails fast with a readable ConfigValidationError on invalid env', () => {
+  it('accepts valid postgres DATABASE_URL values', () => {
+    const config = parseEnv({
+      DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/game_board_arena',
+    });
+    expect(config.DATABASE_URL).toBe(
+      'postgresql://postgres:postgres@localhost:5432/game_board_arena',
+    );
+  });
+
+  it('fails fast with a readable ConfigValidationError on invalid env or DATABASE_URL', () => {
     expect(() =>
       parseEnv({
         PORT: 'not-a-port',
@@ -29,13 +39,14 @@ describe('server config and status', () => {
     ).toThrow(ConfigValidationError);
 
     try {
-      parseEnv({ PORT: '70000', HOST: '' });
+      parseEnv({ PORT: '70000', HOST: '', DATABASE_URL: 'mysql://localhost/db' });
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigValidationError);
       const message = (error as Error).message;
       expect(message).toContain('Invalid server environment configuration:');
       expect(message).toContain('PORT');
       expect(message).toContain('HOST');
+      expect(message).toContain('DATABASE_URL');
     }
   });
 });

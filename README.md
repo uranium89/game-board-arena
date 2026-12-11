@@ -41,6 +41,7 @@ flowchart LR
 
 - **Node.js** `>= 22.0.0` (pinned to `26` in `.nvmrc`)
 - **pnpm** `>= 10.0.0` (`npm install -g pnpm`)
+- **Docker** (optional, for local PostgreSQL via Docker Compose)
 
 ### Setup & Verification
 
@@ -52,10 +53,15 @@ cd game-board-arena
 # 2. Install dependencies
 pnpm install
 
-# 3. Build all packages and apps
+# 3. (Optional) Copy environment variables and start local PostgreSQL
+cp .env.example .env
+pnpm db:up
+pnpm db:migrate
+
+# 4. Build all packages and apps
 pnpm build
 
-# 4. Run typecheck, lint, and tests
+# 5. Run typecheck, lint, and tests
 pnpm typecheck
 pnpm lint
 pnpm test
@@ -81,3 +87,5 @@ pnpm format
 - [Product Plan](docs/PRODUCT_PLAN.md)
 - [Contributing Guide](CONTRIBUTING.md)
 - [ADR-001: Architecture and Stack](docs/adr/ADR-001-architecture-and-stack.md)
+- [Server & Database Guide](docs/server.md)
+- [Internationalization (i18n) Guide](docs/i18n.md)

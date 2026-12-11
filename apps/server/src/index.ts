@@ -11,4 +11,11 @@ export {
   parseEnv,
   type ServerConfig,
 } from './config.js';
+export {
+  createDatabaseClient,
+  verifyDatabaseConnection,
+  type DatabaseConnection,
+  type ServerDatabase,
+} from './db/client.js';
+export { getMigrationsFolder, runMigrations } from './db/migrate.js';
 export { default as vercelHandler, getVercelApp, resetVercelAppCache } from './vercel.js';
