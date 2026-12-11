@@ -15,7 +15,7 @@ describe('server config and status', () => {
       PORT: 3001,
       HOST: '0.0.0.0',
       LOG_LEVEL: 'info',
-      APP_VERSION: '0.1.0',
+      APP_VERSION: '0.2.0',
       DATABASE_URL: undefined,
     });
   });
