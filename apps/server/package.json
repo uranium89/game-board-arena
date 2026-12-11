@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@fastify/websocket": "^11.3.8",
+    "@game-board-arena/game-engine": "workspace:*",
     "@game-board-arena/protocol": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",

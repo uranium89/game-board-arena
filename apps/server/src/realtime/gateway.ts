@@ -8,9 +8,19 @@ import {
   type ServerErrorCode,
   type ServerMessage,
 } from '@game-board-arena/protocol';
+import { hasGame, registerBuiltInGames } from '@game-board-arena/game-engine';
 import type { ServerConfig } from '../config.js';
 import { createGuestSessionService, type GuestSessionService } from './guest.js';
 import { ConnectionRegistry, type ClientConnection } from './registry.js';
+import {
+  InMemoryRoomManager,
+  RoomError,
+  toRoomSummary,
+  type Room,
+  type RoomStore,
+} from './rooms.js';
+
+registerBuiltInGames();
 
 /** Context passed to room/match handlers when a client message arrives. */
 export interface RealtimeMessageContext {
@@ -21,6 +31,7 @@ export interface RealtimeMessageContext {
 export interface RealtimeOptions {
   readonly sessionService?: GuestSessionService;
   readonly registry?: ConnectionRegistry;
+  readonly rooms?: RoomStore;
   readonly now?: () => number;
   /**
    * Optional room/match message handler. Returning `true` means the message was
@@ -66,6 +77,7 @@ export class RealtimeGateway {
   readonly config: ServerConfig;
   readonly registry: ConnectionRegistry;
   readonly sessions: GuestSessionService;
+  readonly rooms: RoomStore;
   readonly #now: () => number;
   readonly #options: RealtimeOptions;
   readonly #heartbeat: NodeJS.Timeout | null = null;
@@ -76,6 +88,11 @@ export class RealtimeGateway {
     this.#options = options;
     this.#now = options.now ?? Date.now;
     this.registry = options.registry ?? new ConnectionRegistry();
+    this.rooms =
+      options.rooms ??
+      new InMemoryRoomManager({
+        now: this.#now,
+      });
     this.sessions =
       options.sessionService ??
       createGuestSessionService({
@@ -185,6 +202,9 @@ export class RealtimeGateway {
     socket.on('close', () => {
       const removed = this.registry.unregister(connection.playerId, connection.socket);
       if (removed) {
+        for (const room of this.rooms.setConnected(removed.playerId, false)) {
+          this.broadcastRoom(room);
+        }
         this.#options.onDisconnect?.(removed);
       }
     });
@@ -234,17 +254,194 @@ export class RealtimeGateway {
   }
 
   private handleClientMessage(connection: ClientConnection, message: ClientMessage): boolean {
-    if (message.type === 'ping') {
-      this.sendTo(connection, {
-        v: PROTOCOL_VERSION,
-        type: 'pong',
-        time: this.#now(),
-        ...(message.reqId ? { reqId: message.reqId } : {}),
-      });
-      return true;
+    switch (message.type) {
+      case 'ping':
+        this.sendTo(connection, {
+          v: PROTOCOL_VERSION,
+          type: 'pong',
+          time: this.#now(),
+          ...(message.reqId ? { reqId: message.reqId } : {}),
+        });
+        return true;
+      case 'createRoom':
+        this.handleCreateRoom(connection, message);
+        return true;
+      case 'joinRoom':
+        this.handleJoinRoom(connection, message);
+        return true;
+      case 'leaveRoom':
+        this.handleLeaveRoom(connection, message);
+        return true;
+      case 'setReady':
+        this.handleSetReady(connection, message);
+        return true;
+      case 'startMatch':
+        this.handleStartMatch(connection, message);
+        return true;
+      case 'listRooms':
+        this.sendRoomList(connection, message.gameId);
+        return true;
+      case 'resume':
+        this.handleResume(connection, message.code, message.reqId);
+        return true;
+      default:
+        return this.#options.onMessage?.({ connection, message }) ?? false;
     }
+  }
 
-    return this.#options.onMessage?.({ connection, message }) ?? false;
+  private handleCreateRoom(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'createRoom' }>,
+  ): void {
+    if (!hasGame(message.gameId)) {
+      this.sendError(
+        connection,
+        'INVALID_MESSAGE',
+        `Unknown game ${message.gameId}`,
+        message.reqId,
+      );
+      return;
+    }
+    try {
+      const room = this.rooms.createRoom({
+        host: {
+          playerId: connection.playerId,
+          displayName: connection.displayName,
+        },
+        gameId: message.gameId,
+        visibility: message.visibility,
+        config: message.config,
+      });
+      connection.rooms.add(room.code);
+      this.sendRoomSnapshot(connection, room);
+      this.broadcastPublicRooms(message.gameId);
+    } catch (error) {
+      this.handleRoomError(connection, error, message.reqId);
+    }
+  }
+
+  private handleJoinRoom(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'joinRoom' }>,
+  ): void {
+    try {
+      const room = this.rooms.joinRoom(message.code, {
+        playerId: connection.playerId,
+        displayName: connection.displayName,
+      });
+      connection.rooms.add(room.code);
+      this.sendRoomSnapshot(connection, room);
+      this.broadcastRoom(room);
+      this.broadcastPublicRooms(room.gameId);
+    } catch (error) {
+      this.handleRoomError(connection, error, message.reqId);
+    }
+  }
+
+  private handleLeaveRoom(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'leaveRoom' }>,
+  ): void {
+    try {
+      const result = this.rooms.leaveRoom(message.code, connection.playerId);
+      connection.rooms.delete(message.code);
+      if (result.room) {
+        this.broadcastRoom(result.room);
+        this.broadcastPublicRooms(result.room.gameId);
+      } else {
+        this.broadcastPublicRooms();
+      }
+    } catch (error) {
+      this.handleRoomError(connection, error, message.reqId);
+    }
+  }
+
+  private handleSetReady(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'setReady' }>,
+  ): void {
+    try {
+      const room = this.rooms.setReady(message.code, connection.playerId, message.ready);
+      this.broadcastRoom(room);
+      this.broadcastPublicRooms(room.gameId);
+    } catch (error) {
+      this.handleRoomError(connection, error, message.reqId);
+    }
+  }
+
+  private handleStartMatch(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'startMatch' }>,
+  ): void {
+    try {
+      const result = this.rooms.startMatch(message.code, connection.playerId);
+      this.broadcastRoom(result.room);
+      this.broadcastPublicRooms(result.room.gameId);
+    } catch (error) {
+      this.handleRoomError(connection, error, message.reqId);
+    }
+  }
+
+  private handleResume(connection: ClientConnection, code: string, reqId?: string): void {
+    const room = this.rooms.getRoom(code);
+    if (!room) {
+      this.sendError(connection, 'ROOM_NOT_FOUND', `No room exists with code ${code}`, reqId);
+      return;
+    }
+    connection.rooms.add(room.code);
+    this.sendRoomSnapshot(connection, room);
+  }
+
+  private sendRoomSnapshot(connection: ClientConnection, room: Room): void {
+    const player = room.players.find((candidate) => candidate.playerId === connection.playerId);
+    this.sendTo(connection, {
+      v: PROTOCOL_VERSION,
+      type: 'room',
+      room: toRoomSummary(room),
+      you: { playerId: connection.playerId, seat: player?.seat ?? null },
+    });
+  }
+
+  private broadcastRoom(room: Room): void {
+    for (const player of room.players) {
+      const connection = this.registry.get(player.playerId);
+      if (connection) {
+        this.sendRoomSnapshot(connection, room);
+      }
+    }
+    for (const spectator of room.spectators) {
+      const connection = this.registry.get(spectator.playerId);
+      if (connection) {
+        this.sendRoomSnapshot(connection, room);
+      }
+    }
+  }
+
+  private sendRoomList(connection: ClientConnection, gameId?: string): void {
+    this.sendTo(connection, {
+      v: PROTOCOL_VERSION,
+      type: 'roomList',
+      rooms: this.rooms.listPublic(gameId).map(toRoomSummary),
+    });
+  }
+
+  private broadcastPublicRooms(gameId?: string): void {
+    for (const connection of this.registry.list()) {
+      this.sendRoomList(connection, gameId);
+    }
+  }
+
+  private handleRoomError(connection: ClientConnection, error: unknown, reqId?: string): void {
+    if (error instanceof RoomError) {
+      this.sendError(connection, error.code, error.message, reqId);
+      return;
+    }
+    this.sendError(
+      connection,
+      'INTERNAL_ERROR',
+      error instanceof Error ? error.message : 'Unexpected room error',
+      reqId,
+    );
   }
 
   private heartbeat(): void {

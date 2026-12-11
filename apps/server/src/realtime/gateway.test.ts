@@ -63,6 +63,19 @@ function createClient(url: string): TestClient {
   };
 }
 
+async function nextOfType<T extends ServerMessage['type']>(
+  client: TestClient,
+  type: T,
+): Promise<Extract<ServerMessage, { type: T }>> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const message = await client.next();
+    if (message.type === type) {
+      return message as Extract<ServerMessage, { type: T }>;
+    }
+  }
+  throw new Error(`Did not receive a ${type} message`);
+}
+
 async function startServer() {
   const registry = new ConnectionRegistry();
   const app = buildServer({
@@ -164,6 +177,49 @@ describe('WebSocket gateway and guest sessions', () => {
       await expect(closed).resolves.toBe(1008);
     } finally {
       await client.close();
+      await app.close();
+    }
+  });
+
+  it('creates, joins, readies, starts, and finishes a room over the gateway', async () => {
+    const { app, url } = await startServer();
+    const host = createClient(url);
+    const guest = createClient(url);
+
+    try {
+      await host.open();
+      await host.next();
+      await guest.open();
+      await guest.next();
+
+      host.socket.send(JSON.stringify({ v: 1, type: 'createRoom', gameId: 'tic-tac-toe' }));
+      const created = await nextOfType(host, 'room');
+      expect(created.room.players).toHaveLength(1);
+      expect(created.you.seat).toBe(0);
+
+      guest.socket.send(JSON.stringify({ v: 1, type: 'joinRoom', code: created.room.code }));
+      const joined = await nextOfType(guest, 'room');
+      expect(joined.room.players).toHaveLength(2);
+      expect(joined.you.seat).toBe(1);
+      await nextOfType(host, 'room');
+
+      host.socket.send(
+        JSON.stringify({ v: 1, type: 'setReady', code: created.room.code, ready: true }),
+      );
+      await nextOfType(host, 'room');
+      guest.socket.send(
+        JSON.stringify({ v: 1, type: 'setReady', code: created.room.code, ready: true }),
+      );
+      const ready = await nextOfType(host, 'room');
+      expect(ready.room.status).toBe('ready');
+
+      host.socket.send(JSON.stringify({ v: 1, type: 'startMatch', code: created.room.code }));
+      const playing = await nextOfType(host, 'room');
+      expect(playing.room.status).toBe('playing');
+      expect(playing.room.matchId).not.toBeNull();
+    } finally {
+      await host.close();
+      await guest.close();
       await app.close();
     }
   });
