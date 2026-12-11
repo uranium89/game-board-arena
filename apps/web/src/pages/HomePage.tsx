@@ -1,23 +1,30 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { GameCatalog } from '../components/catalog/GameCatalog.js';
+import { listCatalogGames } from '../games/catalog.js';
 
+/**
+ * Arena landing page.
+ *
+ * Cards are generated from the game registry, so registering a new module is
+ * enough to make it appear here.
+ */
 export function HomePage() {
   const { t } = useTranslation('shell');
+  const games = listCatalogGames();
 
   return (
-    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
-      <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-        {t('home.title')}
-      </h1>
-      <p className="mt-2 text-base text-[var(--text-muted)]">{t('home.subtitle')}</p>
-      <div className="mt-6">
-        <Link
-          to="/games/tic-tac-toe"
-          className="inline-flex items-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-contrast)] no-underline hover:bg-[var(--accent-hover)]"
+    <section aria-labelledby="arena-title">
+      <div className="mb-6">
+        <h1
+          id="arena-title"
+          className="text-2xl font-bold tracking-tight text-[var(--text-primary)]"
         >
-          {t('home.launchGame', { gameId: 'tic-tac-toe' })}
-        </Link>
+          {t('catalog.title')}
+        </h1>
+        <p className="mt-2 max-w-2xl text-base text-[var(--text-muted)]">{t('catalog.subtitle')}</p>
       </div>
+
+      <GameCatalog games={games} />
     </section>
   );
 }
