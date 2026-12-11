@@ -66,7 +66,7 @@ describe('GameCatalog', () => {
     expect(within(card).getByText('TT')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('links to local and AI play and disables the online placeholder', () => {
+  it('links to local, AI, and online play', () => {
     renderCatalog(games);
     const card = screen.getByRole('article', { name: 'Tic-Tac-Toe' });
 
@@ -82,7 +82,10 @@ describe('GameCatalog', () => {
       'href',
       '/games/tic-tac-toe/ai',
     );
-    expect(within(card).getByRole('button', { name: /Play online/ })).toBeDisabled();
+    expect(within(card).getByRole('link', { name: 'Play online' })).toHaveAttribute(
+      'href',
+      '/games/tic-tac-toe/online',
+    );
   });
 
   it('adds a card automatically when a new game is supplied', () => {

@@ -7,6 +7,7 @@ import { GamePage } from './pages/GamePage.js';
 import { HomePage } from './pages/HomePage.js';
 import { LocalMatchPage } from './pages/LocalMatchPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
+import { OnlineLobbyPage } from './pages/OnlineLobbyPage.js';
 import { Layout } from './shell/Layout.js';
 
 export interface AppProps {
@@ -23,6 +24,7 @@ export function App({ i18n }: AppProps) {
           <Route path="/" element={<HomePage />} />
           <Route path="/games/:gameId/local" element={<LocalMatchPage />} />
           <Route path="/games/:gameId/ai" element={<AiMatchPage />} />
+          <Route path="/games/:gameId/online" element={<OnlineLobbyPage />} />
           <Route path="/games/:gameId" element={<GamePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
