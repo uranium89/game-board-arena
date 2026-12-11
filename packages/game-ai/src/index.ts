@@ -14,6 +14,16 @@ export {
 export { createSeededRandom, pickRandom, randomInteger, type RandomSource } from './rng.js';
 export { createRandomBot, type RandomBotOptions } from './random.js';
 export { createMinimaxBot, type MinimaxOptions } from './minimax.js';
+export {
+  AI_DIFFICULTIES,
+  AI_PROFILES,
+  DEFAULT_AI_DIFFICULTY,
+  createBotForDifficulty,
+  isAiDifficulty,
+  type AiDifficulty,
+  type AiProfileOverrides,
+  type DifficultyProfile,
+} from './difficulty.js';
 
 /** Returns the engine protocol version this AI package was built against. */
 export function getAiInfo(): { engineProtocolVersion: number } {
