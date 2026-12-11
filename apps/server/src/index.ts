@@ -18,4 +18,24 @@ export {
   type ServerDatabase,
 } from './db/client.js';
 export { getMigrationsFolder, runMigrations } from './db/migrate.js';
+export {
+  createGuestSessionService,
+  generateGuestDisplayName,
+  type GuestIdentity,
+  type GuestSession,
+  type GuestSessionService,
+} from './realtime/guest.js';
+export {
+  RealtimeGateway,
+  registerRealtime,
+  type RealtimeMessageContext,
+  type RealtimeOptions,
+} from './realtime/gateway.js';
+export {
+  ConnectionRegistry,
+  INVALID_MESSAGE_WINDOW_MS,
+  MAX_INVALID_MESSAGES,
+  type ClientConnection,
+  type RegisterConnectionOptions,
+} from './realtime/registry.js';
 export { default as vercelHandler, getVercelApp, resetVercelAppCache } from './vercel.js';

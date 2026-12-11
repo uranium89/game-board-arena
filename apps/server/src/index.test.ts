@@ -17,6 +17,10 @@ describe('server config and status', () => {
       LOG_LEVEL: 'info',
       APP_VERSION: '0.2.0',
       DATABASE_URL: undefined,
+      GUEST_TOKEN_SECRET: 'development-only-guest-secret-change-me',
+      GUEST_TOKEN_TTL_SECONDS: 86_400,
+      WS_MAX_MESSAGE_BYTES: 65_536,
+      WS_HEARTBEAT_MS: 30_000,
     });
   });
 

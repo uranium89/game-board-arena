@@ -6,6 +6,7 @@ import {
   verifyDatabaseConnection,
   type DatabaseConnection,
 } from './db/client.js';
+import { registerRealtime, type RealtimeOptions } from './realtime/gateway.js';
 
 export interface HealthResponse {
   status: 'ok';
@@ -16,6 +17,7 @@ export interface BuildServerOptions {
   config?: ServerConfig;
   logger?: FastifyServerOptions['logger'];
   verifyDatabase?: (databaseUrl: string) => Promise<void>;
+  realtime?: RealtimeOptions;
 }
 
 export function getServerStatus(): { service: string; protocolVersion: number } {
@@ -77,6 +79,8 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
   app.get('/health', healthHandler);
   app.get('/api/health', healthHandler);
+
+  registerRealtime(app, config, options.realtime);
 
   return app;
 }

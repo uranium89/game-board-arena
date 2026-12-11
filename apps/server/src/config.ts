@@ -23,6 +23,14 @@ export const EnvSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   APP_VERSION: z.string().trim().min(1).default('0.2.0'),
   DATABASE_URL: DatabaseUrlSchema.optional(),
+  GUEST_TOKEN_SECRET: z
+    .string()
+    .trim()
+    .min(16, 'GUEST_TOKEN_SECRET must be at least 16 characters')
+    .default('development-only-guest-secret-change-me'),
+  GUEST_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(31_536_000).default(86_400),
+  WS_MAX_MESSAGE_BYTES: z.coerce.number().int().min(1024).max(1_048_576).default(65_536),
+  WS_HEARTBEAT_MS: z.coerce.number().int().min(1000).max(120_000).default(30_000),
 });
 
 export type ServerConfig = z.infer<typeof EnvSchema>;
