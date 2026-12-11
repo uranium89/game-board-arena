@@ -5,6 +5,66 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-11
+
+Second tagged release. It delivers the M2 "Play vs AI" milestone and the
+Hallmark-backed Arcade visual system.
+
+### Features
+
+- Add the generic `Bot<State, Move>` contract, `runBot` legality harness,
+  `AbortSignal` cancellation, and a seeded RNG
+  ([#17](https://github.com/uranium89/game-board-arena/issues/17),
+  [PR #81](https://github.com/uranium89/game-board-arena/pull/81)).
+- Add the seeded uniform random bot
+  ([#18](https://github.com/uranium89/game-board-arena/issues/18),
+  [PR #82](https://github.com/uranium89/game-board-arena/pull/82)).
+- Add iterative-deepening alpha-beta minimax with move ordering, an optional
+  transposition table, and a wall-clock budget
+  ([#19](https://github.com/uranium89/game-board-arena/issues/19),
+  [PR #83](https://github.com/uranium89/game-board-arena/pull/83)).
+- Add shared Easy/Medium/Hard difficulty profiles and `docs/ai.md`
+  ([#20](https://github.com/uranium89/game-board-arena/issues/20),
+  [PR #84](https://github.com/uranium89/game-board-arena/pull/84)).
+- Add a worker-backed `useBot` hook with cancellation and unmount cleanup
+  ([#22](https://github.com/uranium89/game-board-arena/issues/22),
+  [PR #86](https://github.com/uranium89/game-board-arena/pull/86)).
+- Add the play-vs-AI setup and match flow, rematch side swap, thinking state,
+  and live announcements
+  ([#23](https://github.com/uranium89/game-board-arena/issues/23),
+  [PR #87](https://github.com/uranium89/game-board-arena/pull/87)).
+- Rebuild the shell and Arena catalog in the Arcade theme with `design.md`
+  ([#78](https://github.com/uranium89/game-board-arena/issues/78),
+  [PR #89](https://github.com/uranium89/game-board-arena/pull/89)).
+
+### Tests
+
+- Add the seeded bot arena benchmark (`pnpm bench:ai`) with an alternating-side
+  win-rate matrix
+  ([#21](https://github.com/uranium89/game-board-arena/issues/21),
+  [PR #85](https://github.com/uranium89/game-board-arena/pull/85)).
+- Add Hallmark render checks and Playwright visual QA for overflow, responsive
+  captures, and reduced motion
+  ([#79](https://github.com/uranium89/game-board-arena/issues/79),
+  [PR #90](https://github.com/uranium89/game-board-arena/pull/90)).
+
+### Chores
+
+- Adopt the Hallmark design guardrails, vendored lint scripts, design preflight,
+  and visual workflow docs
+  ([#77](https://github.com/uranium89/game-board-arena/issues/77),
+  [PR #88](https://github.com/uranium89/game-board-arena/pull/88)).
+- Document the milestone release workflow in `SF.MD` (commit `df75138`).
+
+### Deployment notes
+
+- Set `APP_VERSION=0.2.0` in Vercel Preview and Production environment
+  variables.
+- No database schema changes are introduced by M2. Run `pnpm db:migrate` before
+  promoting production traffic if the database is not already current.
+- CI requires Chrome/Chromium for the Hallmark render and Playwright steps; the
+  GitHub-hosted Ubuntu runner includes it.
+
 ## [0.1.0] - 2026-12-11
 
 First tagged release. It contains the M0 foundation and the complete M1

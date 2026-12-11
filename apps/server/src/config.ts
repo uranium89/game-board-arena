@@ -21,7 +21,7 @@ export const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   HOST: z.string().trim().min(1).default('0.0.0.0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  APP_VERSION: z.string().trim().min(1).default('0.1.0'),
+  APP_VERSION: z.string().trim().min(1).default('0.2.0'),
   DATABASE_URL: DatabaseUrlSchema.optional(),
 });
 

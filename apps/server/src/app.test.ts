@@ -99,7 +99,7 @@ describe('server HTTP app and Vercel adapter', () => {
       expect(body.statusCode).toBe(200);
       expect(JSON.parse(body.body)).toEqual({
         status: 'ok',
-        version: '0.1.0',
+        version: '0.2.0',
       });
     } finally {
       await new Promise<void>((resolve, reject) => {
