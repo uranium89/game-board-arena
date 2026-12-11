@@ -6,7 +6,7 @@ export type LocaleCode = SupportedLocale | (string & {});
 
 export const DEFAULT_LOCALE: SupportedLocale = 'en';
 
-export const I18N_NAMESPACES = ['common', 'shell'] as const;
+export const I18N_NAMESPACES = ['common', 'shell', 'games'] as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
 

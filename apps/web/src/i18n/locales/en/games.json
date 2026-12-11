@@ -1,0 +1,31 @@
+{
+  "players": {
+    "one": "Player one",
+    "two": "Player two"
+  },
+  "turn": "{{player}}'s turn",
+  "moveAnnouncement": "{{player}} moved. {{next}}'s turn.",
+  "winner": "{{player}} wins!",
+  "draw": "It's a draw.",
+  "resultTitle": "Match result",
+  "illegalMove": "That move is not allowed.",
+  "gameOver": "The match is already over.",
+  "rematch": "Rematch",
+  "backToArena": "Back to Arena",
+  "localMatch": "Local match",
+  "lastMove": "last move",
+  "ticTacToe": {
+    "boardLabel": "Tic-Tac-Toe board",
+    "cell": "Row {{row}}, column {{column}}",
+    "empty": "empty",
+    "markOne": "X",
+    "markTwo": "O"
+  },
+  "connectFour": {
+    "boardLabel": "Connect Four board",
+    "cell": "Row {{row}}, column {{column}}",
+    "empty": "empty",
+    "discOne": "Player one disc",
+    "discTwo": "Player two disc"
+  }
+}
