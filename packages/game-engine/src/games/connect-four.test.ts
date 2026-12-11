@@ -50,6 +50,8 @@ describe('connectFourModule metadata', () => {
     expect(CONNECT_FOUR_ROWS).toBe(6);
     expect(CONNECT_FOUR_COLUMNS).toBe(7);
     expect(CONNECT_FOUR_CELLS).toBe(42);
+    expect(connectFourModule.rules).toContain('## How to play');
+    expect(connectFourModule.rules).toContain('four discs');
   });
 
   it('is included in the built-in game list', () => {

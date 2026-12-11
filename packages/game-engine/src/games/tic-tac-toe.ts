@@ -119,6 +119,14 @@ export const ticTacToeModule: GameModule<TicTacToeState, TicTacToeMove> = {
   id: TIC_TAC_TOE_ID,
   name: 'Tic-Tac-Toe',
   description: 'Take turns marking a 3×3 grid. Own a full row, column, or diagonal to win.',
+  rules: `## Goal
+Be the first player to mark three cells in a row.
+
+## How to play
+- Players take turns marking an empty cell with **X** or **O**.
+- A row can be horizontal, vertical, or diagonal.
+- The first player to complete a line wins.
+- If all nine cells are filled without a line, the match is a draw.`,
   minPlayers: 2,
   maxPlayers: 2,
 

@@ -29,6 +29,7 @@ function createCounterModule(id = 'counter'): GameModule<CounterState, CounterMo
     id,
     name: 'Counter',
     description: 'Counts to three.',
+    rules: '## Rules\n- Add one until the total reaches three.',
     minPlayers: 2,
     maxPlayers: 2,
     createInitialState: () => ({ count: 0, currentPlayer: 0 }),

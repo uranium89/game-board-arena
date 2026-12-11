@@ -2,6 +2,7 @@ import type { AnyGameModule, PlayerIndex } from '@game-board-arena/game-engine';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
+import { RulesDialog } from '../components/rules/RulesDialog.js';
 import { getCatalogGameModule } from '../games/catalog.js';
 import { lastLocalMove } from '../games/localMatch.js';
 import { getGameRenderer, type GameRendererProps } from '../games/renderers/index.js';
@@ -63,6 +64,7 @@ function LocalMatch({ module, renderer }: LocalMatchProps) {
   const { match, move, rematch } = useLocalMatch(module);
   const [announcement, setAnnouncement] = useState('');
   const [urgentAnnouncement, setUrgentAnnouncement] = useState('');
+  const [rulesOpen, setRulesOpen] = useState(false);
   const rematchRef = useRef<HTMLButtonElement | null>(null);
   const result = match.result;
 
@@ -143,11 +145,21 @@ function LocalMatch({ module, renderer }: LocalMatchProps) {
             {module.name}
           </h1>
         </div>
-        <p className="text-sm font-semibold text-[var(--text-muted)]">
-          {result === null && currentPlayer !== null
-            ? t('turn', { player: playerLabel(currentPlayer) })
-            : resultText}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm font-semibold text-[var(--text-muted)]">
+            {result === null && currentPlayer !== null
+              ? t('turn', { player: playerLabel(currentPlayer) })
+              : resultText}
+          </p>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setRulesOpen(true)}
+            className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+          >
+            {t('rules.button')}
+          </button>
+        </div>
       </header>
 
       <Renderer {...rendererProps} />
@@ -163,6 +175,14 @@ function LocalMatch({ module, renderer }: LocalMatchProps) {
 
       {result !== null && (
         <ResultDialog resultText={resultText} onRematch={handleRematch} rematchRef={rematchRef} />
+      )}
+
+      {rulesOpen && (
+        <RulesDialog
+          gameName={module.name}
+          rules={module.rules}
+          onClose={() => setRulesOpen(false)}
+        />
       )}
     </section>
   );
