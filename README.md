@@ -1,7 +1,7 @@
 # Game Board Arena
 
 [![CI](https://github.com/uranium89/game-board-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/uranium89/game-board-arena/actions/workflows/ci.yml)
-[![Vercel](https://img.shields.io/github/deployments/uranium89/game-board-arena/Production?label=vercel&logo=vercel)](https://vercel.com)
+[![Vercel](https://img.shields.io/github/deployments/uranium89/game-board-arena/Production?label=vercel&logo=vercel)](https://game-board-arena.vercel.app)
 
 An accessible, multi-game strategy board game platform supporting local hot-seat play, configurable AI opponents, and real-time online multiplayer with ratings and replays.
 
@@ -82,10 +82,19 @@ pnpm --filter @game-board-arena/game-engine test
 pnpm format
 ```
 
+## Deployment (Vercel)
+
+The repository deploys to Vercel as a unified monorepo using [`vercel.json`](vercel.json) and [`api/[...route].ts`](api/%5B...route%5D.ts):
+
+- **Preview deployments**: Pull requests automatically build and deploy a Vercel Preview URL serving the Vite web app (`apps/web/dist`) and Fastify serverless health endpoint (`GET /health`). You can also trigger a preview manually with `vercel deploy`.
+- **Production deployments**: Merges to `main` automatically deploy to Production (or run `vercel deploy --prod`).
+- **Environment variables**: See [`.env.example`](.env.example) and the [Vercel Deployment Guide](docs/deployment.md) for `NODE_ENV`, `LOG_LEVEL`, `APP_VERSION`, and `DATABASE_URL` mappings across Preview and Production.
+
 ## Documentation
 
 - [Product Plan](docs/PRODUCT_PLAN.md)
 - [Contributing Guide](CONTRIBUTING.md)
 - [ADR-001: Architecture and Stack](docs/adr/ADR-001-architecture-and-stack.md)
 - [Server & Database Guide](docs/server.md)
+- [Vercel Deployment Guide](docs/deployment.md)
 - [Internationalization (i18n) Guide](docs/i18n.md)
