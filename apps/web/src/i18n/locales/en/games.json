@@ -117,6 +117,25 @@
     "queuePosition": "In queue · position {{position}}",
     "cancelQueue": "Cancel",
     "queueFallback": "No opponent found yet. Try the AI while you wait.",
-    "playAi": "Play vs AI"
+    "playAi": "Play vs AI",
+    "matchLabel": "Online match",
+    "playersLabel": "Players",
+    "yourTurn": "Your turn",
+    "opponentTurn": "{{player}}'s turn",
+    "waitingForMatch": "Waiting for the match to start…",
+    "connectionLost": "Connection lost. Reconnecting…",
+    "pendingMove": "Sending move…",
+    "opponentDisconnected": "{{player}} disconnected. They have a short grace period to return.",
+    "leaveMatch": "Leave match",
+    "backToLobby": "Back to lobby",
+    "rematch": "Rematch",
+    "rejections": {
+      "NOT_A_PLAYER": "You are not a player in this match.",
+      "NOT_YOUR_TURN": "It is not your turn.",
+      "ILLEGAL_MOVE": "That move is not allowed.",
+      "STALE_MOVE": "The board changed. Your move was not applied.",
+      "MATCH_OVER": "The match is already over.",
+      "MALFORMED_MOVE": "That move could not be read."
+    }
   }
 }
