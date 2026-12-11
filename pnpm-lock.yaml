@@ -248,6 +248,9 @@ importers:
       '@fastify/websocket':
         specifier: ^11.3.8
         version: 11.3.8
+      '@game-board-arena/game-engine':
+        specifier: workspace:*
+        version: link:../../packages/game-engine
       '@game-board-arena/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol

@@ -38,4 +38,19 @@ export {
   type ClientConnection,
   type RegisterConnectionOptions,
 } from './realtime/registry.js';
+export {
+  InMemoryRoomManager,
+  RoomError,
+  generateRoomCode,
+  toRoomSummary,
+  type CreateRoomInput,
+  type LeaveRoomResult,
+  type Room,
+  type RoomManagerOptions,
+  type RoomPlayerIdentity,
+  type RoomPlayerState,
+  type RoomSpectatorState,
+  type RoomStore,
+  type StartMatchResult,
+} from './realtime/rooms.js';
 export { default as vercelHandler, getVercelApp, resetVercelAppCache } from './vercel.js';
