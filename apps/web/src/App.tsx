@@ -1,0 +1,28 @@
+import type { i18n as I18nInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+import { Route, Routes } from 'react-router-dom';
+import { getAppI18n } from './i18n/index.js';
+import { GamePage } from './pages/GamePage.js';
+import { HomePage } from './pages/HomePage.js';
+import { NotFoundPage } from './pages/NotFoundPage.js';
+import { Layout } from './shell/Layout.js';
+
+export interface AppProps {
+  i18n?: I18nInstance;
+}
+
+export function App({ i18n }: AppProps) {
+  const activeI18n = i18n ?? getAppI18n().instance;
+
+  return (
+    <I18nextProvider i18n={activeI18n}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/games/:gameId" element={<GamePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </I18nextProvider>
+  );
+}
