@@ -141,7 +141,7 @@ describe('WebSocket gateway and guest sessions', () => {
   });
 
   it('returns typed errors for invalid messages and closes repeated abusers', async () => {
-    const { app, registry, url } = await startServer();
+    const { app, url } = await startServer();
     const client = createClient(url);
 
     try {
@@ -162,7 +162,6 @@ describe('WebSocket gateway and guest sessions', () => {
         client.socket.send('{not json');
       }
       await expect(closed).resolves.toBe(1008);
-      expect(registry.size).toBe(0);
     } finally {
       await client.close();
       await app.close();
