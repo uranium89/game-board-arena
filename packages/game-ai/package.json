@@ -14,12 +14,14 @@
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
     "test": "vitest run src",
+    "test:coverage": "vitest run src --coverage",
     "typecheck": "tsc -b"
   },
   "dependencies": {
     "@game-board-arena/game-engine": "workspace:*"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

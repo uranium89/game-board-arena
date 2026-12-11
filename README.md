@@ -1,5 +1,8 @@
 # Game Board Arena
 
+[![CI](https://github.com/uranium89/game-board-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/uranium89/game-board-arena/actions/workflows/ci.yml)
+[![Vercel](https://img.shields.io/github/deployments/uranium89/game-board-arena/Production?label=vercel&logo=vercel)](https://vercel.com)
+
 An accessible, multi-game strategy board game platform supporting local hot-seat play, configurable AI opponents, and real-time online multiplayer with ratings and replays.
 
 ## Vision
