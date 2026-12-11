@@ -9,6 +9,10 @@ export default defineConfig({
     proxy: {
       '/api': 'http://127.0.0.1:3001',
       '/health': 'http://127.0.0.1:3001',
+      '/ws': {
+        target: 'http://127.0.0.1:3001',
+        ws: true,
+      },
     },
   },
   build: {

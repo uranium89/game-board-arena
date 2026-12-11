@@ -57,9 +57,9 @@ function GameCard({ game, index }: GameCardProps) {
         <Link to={`/games/${game.id}/ai`} className="btn btn-secondary">
           {t('catalog.playAi')}
         </Link>
-        <button type="button" disabled className="btn btn-secondary">
-          {t('catalog.playOnlineComingSoon')}
-        </button>
+        <Link to={`/games/${game.id}/online`} className="btn btn-secondary">
+          {t('catalog.playOnline')}
+        </Link>
       </div>
     </article>
   );
