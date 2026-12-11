@@ -12,6 +12,7 @@ import { hasGame, registerBuiltInGames } from '@game-board-arena/game-engine';
 import type { ServerConfig } from '../config.js';
 import { createGuestSessionService, type GuestSessionService } from './guest.js';
 import { ConnectionRegistry, type ClientConnection } from './registry.js';
+import { MatchCreationError, MatchRunner, type OnlineMatch } from './match.js';
 import {
   InMemoryRoomManager,
   RoomError,
@@ -32,6 +33,7 @@ export interface RealtimeOptions {
   readonly sessionService?: GuestSessionService;
   readonly registry?: ConnectionRegistry;
   readonly rooms?: RoomStore;
+  readonly matchRunner?: MatchRunner;
   readonly now?: () => number;
   /**
    * Optional room/match message handler. Returning `true` means the message was
@@ -78,6 +80,8 @@ export class RealtimeGateway {
   readonly registry: ConnectionRegistry;
   readonly sessions: GuestSessionService;
   readonly rooms: RoomStore;
+  readonly matchRunner: MatchRunner;
+  readonly #matches = new Map<string, OnlineMatch>();
   readonly #now: () => number;
   readonly #options: RealtimeOptions;
   readonly #heartbeat: NodeJS.Timeout | null = null;
@@ -91,6 +95,11 @@ export class RealtimeGateway {
     this.rooms =
       options.rooms ??
       new InMemoryRoomManager({
+        now: this.#now,
+      });
+    this.matchRunner =
+      options.matchRunner ??
+      new MatchRunner({
         now: this.#now,
       });
     this.sessions =
@@ -141,6 +150,11 @@ export class RealtimeGateway {
     return this.registry.get(playerId);
   }
 
+  /** Returns the authoritative match for a room code, if one has started. */
+  getMatch(code: string): OnlineMatch | null {
+    return this.#matches.get(code.toUpperCase()) ?? null;
+  }
+
   /** Sends a typed message to one player. */
   send(playerId: string, message: ServerMessage): boolean {
     return this.registry.send(playerId, message);
@@ -176,6 +190,7 @@ export class RealtimeGateway {
     if (this.#heartbeat) {
       clearInterval(this.#heartbeat);
     }
+    this.#matches.clear();
     this.registry.clear();
   }
 
@@ -278,6 +293,9 @@ export class RealtimeGateway {
       case 'startMatch':
         this.handleStartMatch(connection, message);
         return true;
+      case 'move':
+        this.handleMove(connection, message);
+        return true;
       case 'listRooms':
         this.sendRoomList(connection, message.gameId);
         return true;
@@ -345,10 +363,18 @@ export class RealtimeGateway {
     try {
       const result = this.rooms.leaveRoom(message.code, connection.playerId);
       connection.rooms.delete(message.code);
+      if (result.wasPlaying && result.forfeitedPlayerId) {
+        const match = this.#matches.get(message.code);
+        if (match && result.room) {
+          this.matchRunner.forfeit(match, result.forfeitedPlayerId, 'forfeit');
+          this.finishMatch(result.room, match);
+        }
+      }
       if (result.room) {
         this.broadcastRoom(result.room);
         this.broadcastPublicRooms(result.room.gameId);
       } else {
+        this.#matches.delete(message.code);
         this.broadcastPublicRooms();
       }
     } catch (error) {
@@ -375,10 +401,57 @@ export class RealtimeGateway {
   ): void {
     try {
       const result = this.rooms.startMatch(message.code, connection.playerId);
+      let match = this.#matches.get(result.room.code);
+      if (!match || match.id !== result.matchId) {
+        match = this.createMatch(result.room, result.matchId);
+        this.#matches.set(result.room.code, match);
+      }
       this.broadcastRoom(result.room);
+      this.broadcastToRoom(result.room, this.matchRunner.matchStart(match));
       this.broadcastPublicRooms(result.room.gameId);
     } catch (error) {
       this.handleRoomError(connection, error, message.reqId);
+    }
+  }
+
+  private handleMove(
+    connection: ClientConnection,
+    message: Extract<ClientMessage, { type: 'move' }>,
+  ): void {
+    const room = this.rooms.getRoom(message.code);
+    const match = this.#matches.get(message.code);
+    if (!room || !room.matchId || !match || match.id !== room.matchId) {
+      this.sendError(connection, 'MATCH_NOT_FOUND', 'No active match exists for this room');
+      return;
+    }
+
+    if (this.matchRunner.checkTimeout(match)) {
+      this.finishMatch(room, match);
+      return;
+    }
+
+    const outcome = this.matchRunner.applyMove(
+      match,
+      connection.playerId,
+      message.move,
+      message.expectedPly,
+    );
+    if (!outcome.accepted) {
+      this.sendTo(connection, {
+        v: PROTOCOL_VERSION,
+        type: 'moveRejected',
+        code: room.code,
+        matchId: match.id,
+        reason: outcome.reason,
+        ply: outcome.ply,
+        ...(message.reqId ? { reqId: message.reqId } : {}),
+      });
+      return;
+    }
+
+    this.broadcastToRoom(room, this.matchRunner.stateUpdate(match, outcome.lastMove));
+    if (match.result !== null) {
+      this.finishMatch(room, match);
     }
   }
 
@@ -390,6 +463,66 @@ export class RealtimeGateway {
     }
     connection.rooms.add(room.code);
     this.sendRoomSnapshot(connection, room);
+    const match = this.#matches.get(room.code);
+    if (match) {
+      this.sendTo(
+        connection,
+        match.result === null
+          ? this.matchRunner.matchStart(match)
+          : this.matchRunner.matchEnd(match),
+      );
+    }
+  }
+
+  private createMatch(room: Room, matchId: string): OnlineMatch {
+    const players = room.players.map((player) => ({
+      playerId: player.playerId,
+      displayName: player.displayName,
+      seat: player.seat,
+    }));
+    if (room.firstPlayer === 'guest' || (room.firstPlayer === 'random' && Math.random() < 0.5)) {
+      for (const player of players) {
+        player.seat = player.seat === 0 ? 1 : 0;
+      }
+    }
+    try {
+      return this.matchRunner.createMatch({
+        id: matchId,
+        code: room.code,
+        gameId: room.gameId,
+        players,
+        timeControl: room.timeControl,
+        now: this.#now(),
+      });
+    } catch (error) {
+      if (error instanceof MatchCreationError) {
+        throw new RoomError('INTERNAL_ERROR', error.message);
+      }
+      throw error;
+    }
+  }
+
+  private finishMatch(room: Room, match: OnlineMatch): void {
+    this.rooms.markMatchFinished(room.code, match.id);
+    this.broadcastToRoom(room, this.matchRunner.matchEnd(match));
+    this.broadcastRoom(room);
+    this.broadcastPublicRooms(room.gameId);
+  }
+
+  private broadcastToRoom(room: Room, message: ServerMessage): void {
+    const raw = JSON.stringify(message);
+    for (const player of room.players) {
+      const connection = this.registry.get(player.playerId);
+      if (connection) {
+        this.registry.sendRaw(connection, raw);
+      }
+    }
+    for (const spectator of room.spectators) {
+      const connection = this.registry.get(spectator.playerId);
+      if (connection) {
+        this.registry.sendRaw(connection, raw);
+      }
+    }
   }
 
   private sendRoomSnapshot(connection: ClientConnection, room: Room): void {

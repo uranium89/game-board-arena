@@ -39,6 +39,16 @@ export {
   type RegisterConnectionOptions,
 } from './realtime/registry.js';
 export {
+  MatchCreationError,
+  MatchRunner,
+  type CreateMatchInput,
+  type MatchMoveRecord,
+  type MatchPlayerInput,
+  type MatchRunnerOptions,
+  type MoveOutcome,
+  type OnlineMatch,
+} from './realtime/match.js';
+export {
   InMemoryRoomManager,
   RoomError,
   generateRoomCode,
