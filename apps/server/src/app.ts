@@ -1,6 +1,11 @@
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { getProtocolVersion } from '@game-board-arena/protocol';
 import { loadConfig, type ServerConfig } from './config.js';
+import {
+  createDatabaseClient,
+  verifyDatabaseConnection,
+  type DatabaseConnection,
+} from './db/client.js';
 
 export interface HealthResponse {
   status: 'ok';
@@ -10,6 +15,7 @@ export interface HealthResponse {
 export interface BuildServerOptions {
   config?: ServerConfig;
   logger?: FastifyServerOptions['logger'];
+  verifyDatabase?: (databaseUrl: string) => Promise<void>;
 }
 
 export function getServerStatus(): { service: string; protocolVersion: number } {
@@ -30,6 +36,38 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
 
   const app = Fastify({
     logger,
+  });
+
+  let dbConnection: DatabaseConnection | null = null;
+
+  app.addHook('onReady', async () => {
+    if (!config.DATABASE_URL) {
+      app.log.warn('DATABASE_URL is not configured; skipping database connectivity check');
+      return;
+    }
+
+    if (options.verifyDatabase) {
+      await options.verifyDatabase(config.DATABASE_URL);
+      app.log.info('Database connectivity verified');
+      return;
+    }
+
+    dbConnection = createDatabaseClient(config.DATABASE_URL);
+    try {
+      await verifyDatabaseConnection(dbConnection.pool);
+    } catch (error) {
+      await dbConnection.pool.end().catch(() => undefined);
+      dbConnection = null;
+      throw error;
+    }
+    app.log.info('Database connectivity verified');
+  });
+
+  app.addHook('onClose', async () => {
+    if (dbConnection) {
+      await dbConnection.pool.end();
+      dbConnection = null;
+    }
   });
 
   const healthHandler = async (): Promise<HealthResponse> => ({
