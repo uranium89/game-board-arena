@@ -197,6 +197,14 @@ export const connectFourModule: GameModule<ConnectFourState, ConnectFourMove> = 
   id: CONNECT_FOUR_ID,
   name: 'Connect Four',
   description: 'Drop discs into a 7×6 grid and connect four in a row before your opponent.',
+  rules: `## Goal
+Be the first player to connect four discs in a line.
+
+## How to play
+- Players take turns dropping a disc into one of the seven columns.
+- A disc falls to the lowest empty row in the chosen column.
+- Connect four discs horizontally, vertically, or diagonally to win.
+- If the board fills without a connection, the match is a draw.`,
   minPlayers: 2,
   maxPlayers: 2,
 

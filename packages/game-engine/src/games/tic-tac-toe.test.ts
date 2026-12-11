@@ -23,6 +23,8 @@ describe('ticTacToeModule metadata', () => {
       maxPlayers: 2,
     });
     expect(ticTacToeModule.description.length).toBeGreaterThan(0);
+    expect(ticTacToeModule.rules).toContain('## How to play');
+    expect(ticTacToeModule.rules).toContain('**X**');
   });
 
   it('is included in the built-in game list', () => {

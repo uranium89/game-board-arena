@@ -14,6 +14,11 @@
   "backToArena": "Back to Arena",
   "localMatch": "Local match",
   "lastMove": "last move",
+  "rules": {
+    "button": "Rules",
+    "title": "{{game}} rules",
+    "close": "Close"
+  },
   "ticTacToe": {
     "boardLabel": "Tic-Tac-Toe board",
     "cell": "Row {{row}}, column {{column}}",

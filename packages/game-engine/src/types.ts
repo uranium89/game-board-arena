@@ -43,6 +43,12 @@ export interface GameModule<State, Move> {
   readonly name: string;
   /** Short description used by the game catalog. */
   readonly description: string;
+  /**
+   * Markdown rules explanation shown by the per-game rules dialog.
+   *
+   * Supports headings, unordered lists, paragraphs, and `**bold**` spans.
+   */
+  readonly rules: string;
   /** Minimum number of players supported by the rules. */
   readonly minPlayers: number;
   /** Maximum number of players supported by the rules. */

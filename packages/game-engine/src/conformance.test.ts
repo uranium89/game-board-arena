@@ -26,6 +26,7 @@ function createRaceModule(
     id: 'race-to-five',
     name: 'Race to Five',
     description: 'Both players add one until the total reaches five.',
+    rules: '## Rules\n- Add one until the total reaches five.',
     minPlayers: 2,
     maxPlayers: 2,
     createInitialState: () => ({ total: 0, currentPlayer: 0 }),

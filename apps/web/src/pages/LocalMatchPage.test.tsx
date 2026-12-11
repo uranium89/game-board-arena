@@ -16,8 +16,12 @@ function renderAt(route: string) {
   );
 }
 
+function boardButtons(): HTMLButtonElement[] {
+  return within(screen.getByRole('grid')).getAllByRole<HTMLButtonElement>('button');
+}
+
 function boardButton(index: number): HTMLButtonElement {
-  const button = screen.getAllByRole<HTMLButtonElement>('button')[index];
+  const button = boardButtons()[index];
   if (!button) {
     throw new Error(`Missing board button ${index}`);
   }
@@ -36,7 +40,7 @@ describe('LocalMatchPage: Tic-Tac-Toe', () => {
     expect(screen.getByText('Local match')).toBeInTheDocument();
     expect(screen.getByText("Player one's turn")).toBeInTheDocument();
     expect(screen.getByRole('grid', { name: 'Tic-Tac-Toe board' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(9);
+    expect(boardButtons()).toHaveLength(9);
   });
 
   it('plays moves and announces the next turn politely', () => {
@@ -68,6 +72,30 @@ describe('LocalMatchPage: Tic-Tac-Toe', () => {
     expect(screen.getByText("Player two's turn")).toBeInTheDocument();
   });
 
+  it('opens an accessible rules dialog, closes with Escape, and returns focus', () => {
+    renderAt('/games/tic-tac-toe/local');
+    const rulesButton = screen.getByRole('button', { name: 'Rules' });
+    rulesButton.focus();
+    fireEvent.click(rulesButton);
+
+    const dialog = screen.getByRole('dialog', { name: 'Tic-Tac-Toe rules' });
+    expect(
+      within(dialog).getByRole('heading', { level: 3, name: 'How to play' }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/The first player to complete a line wins/),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(rulesButton).toHaveFocus();
+
+    clickCell(0);
+    expect(screen.getByText("Player two's turn")).toBeInTheDocument();
+  });
+
   it('shows an accessible result dialog with Rematch and Back', () => {
     renderAt('/games/tic-tac-toe/local');
     clickCell(0);
@@ -91,7 +119,7 @@ describe('LocalMatchPage: Tic-Tac-Toe', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText("Player one's turn")).toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(9);
+    expect(boardButtons()).toHaveLength(9);
     expect(boardButton(0).getAttribute('aria-label')).toContain('empty');
   });
 });
@@ -102,7 +130,7 @@ describe('LocalMatchPage: Connect Four', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Connect Four' })).toBeInTheDocument();
     expect(screen.getByRole('grid', { name: 'Connect Four board' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(42);
+    expect(boardButtons()).toHaveLength(42);
 
     clickCell(0);
 
@@ -134,7 +162,7 @@ describe('LocalMatchPage: Connect Four', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText("Player one's turn")).toBeInTheDocument();
-    expect(screen.getAllByRole('button')).toHaveLength(42);
+    expect(boardButtons()).toHaveLength(42);
   });
 });
 
