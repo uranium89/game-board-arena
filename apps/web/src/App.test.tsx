@@ -31,7 +31,8 @@ describe('Web App Shell', () => {
 
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Select display language' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Game Board Arena' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Arena' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(2);
   });
 
   it('renders the /games/:gameId route with parameterized gameId', () => {

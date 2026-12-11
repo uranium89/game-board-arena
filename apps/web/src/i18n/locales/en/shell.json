@@ -14,6 +14,16 @@
     "subtitle": "Choose a classic strategy game to play locally, against AI, or online.",
     "launchGame": "Open {{gameId}}"
   },
+  "catalog": {
+    "title": "Arena",
+    "subtitle": "Choose a classic strategy game to play locally today. AI and online play are on the way.",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "playerRange": "{{min}}–{{max}} players",
+    "playLocal": "Play locally",
+    "playAiComingSoon": "Play vs AI (coming soon)",
+    "playOnlineComingSoon": "Play online (coming soon)"
+  },
   "game": {
     "title": "Game: {{gameId}}",
     "description": "Match workspace for {{gameId}} will be available in M1.",
