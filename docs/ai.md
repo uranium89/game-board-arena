@@ -80,4 +80,7 @@ profiles or the UI enum.
   determinism, perfect Tic-Tac-Toe play, Connect Four forced wins in 1/2/3, and
   the time budget.
 - `pnpm bench:ai` runs the seeded bot arena benchmark and prints a win-rate
-  matrix.
+  matrix. Profiles are depth-capped for the benchmark so the matrix is
+  machine-independent; the win rate is the share of decisive games won, with
+  draws reported separately. `pnpm bench:ai -- --check` exits non-zero if Hard
+  wins less than 90% against Easy.

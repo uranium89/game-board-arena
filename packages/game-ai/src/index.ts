@@ -15,6 +15,13 @@ export { createSeededRandom, pickRandom, randomInteger, type RandomSource } from
 export { createRandomBot, type RandomBotOptions } from './random.js';
 export { createMinimaxBot, type MinimaxOptions } from './minimax.js';
 export {
+  runBenchmark,
+  type BenchCell,
+  type BenchMatrix,
+  type BenchmarkOptions,
+  type BenchmarkResult,
+} from './bench.js';
+export {
   AI_DIFFICULTIES,
   AI_PROFILES,
   DEFAULT_AI_DIFFICULTY,
