@@ -2,6 +2,7 @@ import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import type { ServerMessage } from '@game-board-arena/protocol';
+import { getGame } from '@game-board-arena/game-engine';
 import { buildServer, parseEnv } from '../index.js';
 import { ConnectionRegistry } from './registry.js';
 
@@ -217,6 +218,85 @@ describe('WebSocket gateway and guest sessions', () => {
       const playing = await nextOfType(host, 'room');
       expect(playing.room.status).toBe('playing');
       expect(playing.room.matchId).not.toBeNull();
+    } finally {
+      await host.close();
+      await guest.close();
+      await app.close();
+    }
+  });
+
+  it('rejects an out-of-turn move and completes an authoritative tic-tac-toe match', async () => {
+    const { app, url } = await startServer();
+    const host = createClient(url);
+    const guest = createClient(url);
+
+    try {
+      await host.open();
+      const hostWelcome = await host.next();
+      await guest.open();
+      const guestWelcome = await guest.next();
+      if (hostWelcome.type !== 'welcome' || guestWelcome.type !== 'welcome') {
+        throw new Error('Expected welcome messages');
+      }
+
+      host.socket.send(JSON.stringify({ v: 1, type: 'createRoom', gameId: 'tic-tac-toe' }));
+      const created = await nextOfType(host, 'room');
+      guest.socket.send(JSON.stringify({ v: 1, type: 'joinRoom', code: created.room.code }));
+      await nextOfType(guest, 'room');
+      host.socket.send(
+        JSON.stringify({ v: 1, type: 'setReady', code: created.room.code, ready: true }),
+      );
+      await nextOfType(host, 'room');
+      guest.socket.send(
+        JSON.stringify({ v: 1, type: 'setReady', code: created.room.code, ready: true }),
+      );
+      await nextOfType(host, 'room');
+      host.socket.send(JSON.stringify({ v: 1, type: 'startMatch', code: created.room.code }));
+
+      const start = await nextOfType(host, 'matchStart');
+      const game = getGame('tic-tac-toe');
+      let snapshot = start.match;
+
+      // The guest is seated second, so a guest move is out of turn.
+      guest.socket.send(
+        JSON.stringify({
+          v: 1,
+          type: 'move',
+          code: created.room.code,
+          move: { cell: 4 },
+          expectedPly: 0,
+        }),
+      );
+      const rejected = await nextOfType(guest, 'moveRejected');
+      expect(rejected.reason).toBe('NOT_YOUR_TURN');
+      expect(rejected.ply).toBe(0);
+
+      while (snapshot.result === null) {
+        const legal = game.getLegalMoves(snapshot.state);
+        expect(legal.length).toBeGreaterThan(0);
+        const seat = snapshot.seats.find((candidate) => candidate.seat === snapshot.currentPlayer);
+        if (!seat) {
+          throw new Error('Missing active seat');
+        }
+        const client = seat.playerId === hostWelcome.playerId ? host : guest;
+        client.socket.send(
+          JSON.stringify({
+            v: 1,
+            type: 'move',
+            code: created.room.code,
+            move: legal[0],
+            expectedPly: snapshot.ply,
+          }),
+        );
+        const update = await nextOfType(host, 'stateUpdate');
+        snapshot = update.match;
+        expect(snapshot.ply).toBeGreaterThan(0);
+      }
+
+      expect(snapshot.result).not.toBeNull();
+      const end = await nextOfType(host, 'matchEnd');
+      expect(end.match.ply).toBe(snapshot.ply);
+      expect(end.match.result).toEqual(snapshot.result);
     } finally {
       await host.close();
       await guest.close();
